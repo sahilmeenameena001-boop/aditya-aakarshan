@@ -140,6 +140,9 @@ function reveals(ready) {
       .fromTo(im, { scale: 1.22 }, { scale: 1, duration: 1.8 }, 0);
   });
 
+  // The line of the journey draws itself as the years scroll past.
+  $$('[data-journey]').forEach((el) => gsap.fromTo(el, { '--jp': 0 }, { '--jp': 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 75%', end: 'bottom 60%', scrub: 0.5 } }));
+
   // The opening statement is read word by word as it scrolls through the screen.
   $$('[data-scrub]').forEach((el) => {
     el.innerHTML = el.textContent.trim().split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(' ');

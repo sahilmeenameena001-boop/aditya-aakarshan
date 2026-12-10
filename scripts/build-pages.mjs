@@ -2,7 +2,8 @@
 // Runs automatically before `npm run dev` and `npm run build`.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { site, nav, statement, practice, steps, forums, principles, aor, faqs, disclaimer } from '../src/content.mjs';
+import { site, nav, statement, practice, steps, forums, principles, aor, faqs, disclaimer, interview, story, journey, beyond } from '../src/content.mjs';
+import { posts, topics } from '../src/posts.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 const YEAR = new Date().getFullYear();
@@ -131,11 +132,11 @@ ${footer()}
 </html>
 `;
 
-const phero = ({ crumbs, title, lead, folio }) => `
+const phero = ({ crumbs, title, lead, folio, small }) => `
 <section class="phero" data-folio="${esc(folio)}">
   <div class="wrap">
     <p class="crumbs">${crumbs.map((c) => (c.href ? `<a href="${c.href}">${esc(c.label)}</a>` : `<span>${esc(c.label)}</span>`)).join('<i>/</i>')}</p>
-    <h1 class="phero-title" data-split data-split-now>${title}</h1>
+    <h1 class="phero-title${small ? ' phero-title-sm' : ''}" data-split data-split-now>${title}</h1>
     ${lead ? `<p class="phero-lead" data-rise data-rise-now>${esc(lead)}</p>` : ''}
   </div>
 </section>`;
@@ -160,6 +161,23 @@ const forumList = () => `
 <ul class="forums">
   ${forums.map(([f, d], i) => `<li data-rise><span class="forum-n">${pad(i + 1)}</span><h3>${esc(f)}</h3><p>${esc(d)}</p></li>`).join('\n  ')}
 </ul>`;
+
+const excerpt = (t, n = 170) => (t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n)).replace(/[\s,;:—-]+$/, '') + '…');
+const notes = (list) => `
+<ol class="rows notes">
+  ${list
+    .map(
+      (n) => `<li class="row" data-rise>
+    <a href="/writing/${n.slug}/">
+      <span class="row-n">${n.year}</span>
+      <span class="row-t">${esc(n.title)}</span>
+      <span class="row-d">${esc(excerpt(n.body[0]))}</span>
+      <span class="row-go">${arrow}</span>
+    </a>
+  </li>`
+    )
+    .join('\n  ')}
+</ol>`;
 
 /* ---------- pages ---------- */
 const home = () =>
@@ -214,7 +232,7 @@ const home = () =>
       ${sec(3, 'The Advocate')}
       <h2 data-split>${esc(site.name)}</h2>
       <p class="adv-role" data-rise>${esc(site.role)}, ${esc(site.court)}</p>
-      <p data-rise>${esc(site.name)} leads the chambers. As an Advocate-on-Record he files and conducts matters in the Supreme Court in his own name, and is answerable to the Court for each of them.</p>
+      <p data-rise>${esc(site.name)} leads the chambers. In practice in Delhi since 2011 and an Advocate-on-Record since 2018, he files and conducts matters in the Supreme Court in his own name, and is answerable to the Court for each of them.</p>
       <p data-rise>The same habits run through the work in the High Court and the District Courts: a complete record, a careful draft and a client who always knows where the matter stands.</p>
       <div data-rise><a class="link link-dark" href="/about/">About the advocate ${arrow}</a></div>
     </div>
@@ -246,13 +264,26 @@ const home = () =>
     <figure class="courts-photo" data-reveal>${img('study', `${site.name} standing at his desk in the study`, { sizes: '(min-width: 900px) 34vw, 90vw' })}<figcaption><span>Fig. 2</span>The chambers</figcaption></figure>
   </div>
 </section>
-${cta(6)}`
+
+<section class="index writing-home" data-folio="Writing">
+  <div class="wrap">
+    <header class="sec-head sec-head-split">
+      <div>
+        ${sec(6, 'Writing')}
+        <h2 data-split>Notes on the law,<br><em>the Bar and Bihar.</em></h2>
+      </div>
+      <div data-rise><a class="link link-dark" href="/writing/">All writing ${arrow}</a></div>
+    </header>
+    ${notes(posts.slice(0, 3))}
+  </div>
+</section>
+${cta(7)}`
   );
 
 const about = () =>
   page(
-    { id: 'about', path: '/about/', title: `${site.name}, ${site.role} | ${site.firm}`, description: `${site.name} is an ${site.role} of the ${site.court} and leads ${site.firm} in ${site.city}.` },
-    `${phero({ folio: 'The Advocate', crumbs: [{ label: 'Chambers', href: '/' }, { label: 'The Advocate' }], title: `${esc(site.name)},<br><em>on the record.</em>`, lead: `${site.role} of the ${site.court}. He leads the chambers and conducts its matters himself.` })}
+    { id: 'about', path: '/about/', title: `${site.name}, ${site.role} | ${site.firm}`, description: `${site.name} is an ${site.role} of the ${site.court}, in practice in Delhi since 2011. He leads ${site.firm}.` },
+    `${phero({ folio: 'The Advocate', crumbs: [{ label: 'Chambers', href: '/' }, { label: 'The Advocate' }], title: `${esc(site.name)},<br><em>on the record.</em>`, lead: `${site.role} of the ${site.court}. In practice since 2011, on record since 2018.` })}
 
 <section class="bio">
   <div class="wrap bio-grid">
@@ -260,16 +291,32 @@ const about = () =>
     <div class="bio-copy">
       ${sec(1, 'Profile')}
       <p class="bio-lead" data-rise>${esc(site.name)} is an ${esc(site.role)} of the ${esc(site.court)}. He files and conducts matters there in his own name and appears in the High Court and the District Courts.</p>
+      ${story.map((t) => `<p data-rise>${esc(t)}</p>`).join('\n      ')}
       <p data-rise>His practice covers ${practice.map((p) => esc(p.title)).join(', ').replace(/, ([^,]*)$/, ' and $1')}.</p>
-      <p data-rise>Matters in the chambers are prepared the way the Supreme Court expects a record to be prepared: every order and document in sequence, every statement in a pleading tied to a paper, every date tracked.</p>
     </div>
+  </div>
+</section>
+
+<section class="journey" data-folio="Journey">
+  <div class="wrap">
+    <header class="sec-head">
+      ${sec(2, 'Journey')}
+      <h2 data-split>From a small town<br><em>to the Supreme Court.</em></h2>
+    </header>
+    <ol class="journey-list" data-journey>
+      ${journey.map(([y, t, d]) => `<li data-rise><span class="journey-y">${esc(y)}</span><div><h3>${esc(t)}</h3><p>${esc(d)}</p></div></li>`).join('\n      ')}
+    </ol>
+    <figure class="pull" data-rise>
+      <blockquote>“${esc(interview.quote)}”</blockquote>
+      <figcaption><span>${esc(site.name)}</span><a href="${interview.url}" target="_blank" rel="noopener">${esc(interview.label)}</a></figcaption>
+    </figure>
   </div>
 </section>
 
 <section class="aor dark" data-folio="On record">
   <div class="wrap">
     <header class="sec-head">
-      ${sec(2, 'On record')}
+      ${sec(3, 'On record')}
       <h2 data-split>What it means to be an<br><em>Advocate-on-Record.</em></h2>
     </header>
     <ol class="aor-list">
@@ -279,10 +326,23 @@ const about = () =>
   </div>
 </section>
 
+<section class="beyond" data-folio="Beyond the brief">
+  <div class="wrap">
+    <header class="sec-head">
+      ${sec(4, 'Beyond the brief')}
+      <h2 data-split>The Bar, the Court<br><em>and those who serve.</em></h2>
+    </header>
+    <ul class="beyond-list">
+      ${beyond.map(([t, d], i) => `<li data-rise><span>${pad(i + 1)}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('\n      ')}
+    </ul>
+    <div data-rise><a class="link link-dark" href="/writing/">Read his writing ${arrow}</a></div>
+  </div>
+</section>
+
 <section class="principles" data-folio="Principles">
   <div class="wrap">
     <header class="sec-head">
-      ${sec(3, 'Principles')}
+      ${sec(5, 'Principles')}
       <h2 data-split>Four words the chambers<br><em>work by.</em></h2>
     </header>
     <ul class="principles-list">
@@ -293,7 +353,7 @@ const about = () =>
 
 <section class="plates" data-folio="Chambers">
   <div class="wrap">
-    ${sec(4, 'In chambers')}
+    ${sec(6, 'In chambers')}
     <div class="plates-grid">
       <figure data-reveal>${img('desk', `${site.name} reading papers at his desk`, { sizes: '(min-width: 900px) 30vw, 90vw' })}<figcaption><span>Fig. 1</span>At the desk</figcaption></figure>
       <figure data-reveal>${img('robes', `${site.name} in court dress at his chambers`, { sizes: '(min-width: 900px) 30vw, 90vw' })}<figcaption><span>Fig. 2</span>In court dress</figcaption></figure>
@@ -301,8 +361,59 @@ const about = () =>
     </div>
   </div>
 </section>
-${cta(5)}`
+${cta(7)}`
   );
+
+const writingIndex = () =>
+  page(
+    { id: 'writing', path: '/writing/', title: `Writing | ${site.firm}`, description: `Essays and notes by ${site.name} on the Supreme Court, the legal profession, the justice system and Bihar.` },
+    `${phero({ folio: 'Writing', crumbs: [{ label: 'Chambers', href: '/' }, { label: 'Writing' }], title: 'Notes from<br><em>practice.</em>', lead: `Essays and notes by ${site.name} on the Supreme Court, the profession, the justice system and Bihar. They were first published on his LinkedIn and are his personal views.` })}
+${topics
+  .map((t, i) => {
+    const list = posts.filter((n) => n.topic === t);
+    return list.length
+      ? `
+<section class="index index-page writing-group" data-folio="${esc(t)}">
+  <div class="wrap">
+    ${sec(i + 1, t)}
+    ${notes(list)}
+  </div>
+</section>`
+      : '';
+  })
+  .join('')}
+${cta(topics.length + 1)}`
+  );
+
+const postPage = (n, i) => {
+  const next = posts[(i + 1) % posts.length];
+  return page(
+    { id: 'post', path: `/writing/${n.slug}/`, title: `${n.title} | ${site.name}`, description: excerpt(n.body[0], 155) },
+    `${phero({ small: true, folio: n.topic, crumbs: [{ label: 'Chambers', href: '/' }, { label: 'Writing', href: '/writing/' }, { label: n.topic }], title: esc(n.title) })}
+
+<article class="post">
+  <div class="wrap post-grid">
+    <aside class="post-side" data-rise>
+      <p class="post-by">${esc(site.name)}<span>${esc(site.role)}, ${esc(site.court)}</span></p>
+      <p class="post-note">First published on LinkedIn, ${n.year}. These are the author’s personal views and are not legal advice.</p>
+      <a class="link link-dark" href="${site.linkedin}" target="_blank" rel="noopener">Follow on LinkedIn ${arrow}</a>
+    </aside>
+    <div class="post-body">
+      ${n.body.map((t, k) => `<p${k === 0 ? ' class="post-lead"' : ''} data-rise>${esc(t)}</p>`).join('\n      ')}
+      <p class="post-sign" data-rise>— ${esc(site.name)}</p>
+    </div>
+  </div>
+</article>
+
+<a class="next" href="/writing/${next.slug}/" data-folio="Next">
+  <div class="wrap">
+    <p class="sec"><span>Next</span>${esc(next.topic)}</p>
+    <p class="next-title next-title-sm">${esc(next.title)} ${arrow}</p>
+  </div>
+</a>
+${cta(1)}`
+  );
+};
 
 const practiceIndex = () =>
   page(
@@ -425,6 +536,8 @@ const out = [
   ['about/index.html', about()],
   ['practice/index.html', practiceIndex()],
   ...practice.map((p, i) => [`practice/${p.slug}/index.html`, practicePage(p, i)]),
+  ['writing/index.html', writingIndex()],
+  ...posts.map((n, i) => [`writing/${n.slug}/index.html`, postPage(n, i)]),
   ['contact/index.html', contact()],
   ['404.html', notFound()],
 ];

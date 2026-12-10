@@ -13,7 +13,7 @@ export const site = {
   phone: '',
   email: '',
   address: '',
-  linkedin: '',
+  linkedin: 'https://www.linkedin.com/in/aakarshanaditya/',
   formEndpoint: '',
 };
 
@@ -21,6 +21,7 @@ export const nav = [
   { label: 'Chambers', href: '/' },
   { label: 'The Advocate', href: '/about/' },
   { label: 'Practice', href: '/practice/' },
+  { label: 'Writing', href: '/writing/' },
   { label: 'Contact', href: '/contact/' },
 ];
 
@@ -132,4 +133,31 @@ export const disclaimer = [
   'you wish to learn more about the chambers for your own information and use;',
   'the information on this website is provided at your request, is general in nature and is not legal advice;',
   'using this website does not create an advocate–client relationship.',
+];
+
+// ---- The advocate's story. Sources: his SuperLawyer interview (30 November 2024) and his LinkedIn profile. ----
+export const interview = {
+  url: 'https://superlawyer.in/reflecting-on-this-journey-from-a-small-town-upbringing-to-standing-before-the-supreme-court-fills-me-with-both-immense-satisfaction-and-a-renewed-sense-of-resolve-aakarshan-aditya-advocate',
+  label: 'In conversation with SuperLawyer, November 2024',
+  quote: 'Success, especially in our profession takes time, so be patient, persistent, and disciplined.',
+};
+
+export const story = [
+  'Aakarshan Aditya grew up in a small town. His mother joined the legal profession at the age of 45, at a time when his elder brother had joined the Army, his elder sister was studying medicine and he was moving from Class 10 to Class 11. Her example, the stories lawyers told and a habit of reading the newspaper every day drew him to the law.',
+  'He read law at Campus Law Centre, University of Delhi, and began practice in Delhi in 2011 as a chamber junior, assisting senior lawyers one case at a time. In 2018 he qualified as an Advocate-on-Record of the Supreme Court of India and set up independent practice.',
+  'Among the matters he has spoken about is a challenge in the Supreme Court, under Article 14 of the Constitution, to the way sporting events are notified as events of national importance under the Sports Broadcasting Signals (Mandatory Sharing with Prasar Bharati) Act, 2007.',
+];
+
+export const journey = [
+  ['2003–06', 'Bangalore University', 'Undergraduate studies.'],
+  ['2006–09', 'Campus Law Centre, University of Delhi', 'LL.B. Member of the Moot Court Society and Convener of the Corporate Law Society in 2008–09.'],
+  ['2011', 'Practice begins in Delhi', 'Starts as a chamber junior, assisting senior lawyers case by case.'],
+  ['2018', 'Advocate-on-Record', 'Qualifies as an Advocate-on-Record of the Supreme Court of India and begins independent practice.'],
+  ['2023', 'Lawyers on Borders', 'VanGuard Legal, the firm he leads alongside the chambers, launches free legal help for soldiers and their families.'],
+];
+
+export const beyond = [
+  ['Supreme Court Advocates-on-Record Association', 'He has served as an elected member of the Association, which represents the Advocates-on-Record of the Supreme Court.'],
+  ['Supreme Court Hackathon', 'Runner-up in the first Hackathon organised by the Supreme Court of India.'],
+  ['Lawyers on Borders', 'Free legal consultancy and litigation support for soldiers and their families, launched in November 2023 by KhushHal Bharat Public Charitable Trust with VanGuard Legal. By late 2024 it had assisted more than 50 soldiers and families.'],
 ];
