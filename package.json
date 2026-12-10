@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "pages": "node scripts/build-pages.mjs",
+    "logo": "python -I scripts/extract-logo.py",
     "photos": "python -I scripts/photos.py",
     "predev": "npm run pages",
     "dev": "vite",

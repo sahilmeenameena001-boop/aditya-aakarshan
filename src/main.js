@@ -1,10 +1,16 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
+import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
+import { MorphSVGPlugin } from 'gsap/MorphSVGPlugin';
 import Lenis from 'lenis';
 import { site } from './content.mjs';
+import { MORPH } from './morph.js';
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+// The mark and the name with matching points (precomputed), so the morph starts without a pause.
+const toName = { shape: MORPH[1], precompile: MORPH };
+
+gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, MorphSVGPlugin);
 gsap.defaults({ ease: 'expo.out', duration: 1.1 });
 window.__aa = 1; // tells the inline fallback in <head> that the script is running
 
@@ -49,13 +55,44 @@ function intro() {
   gsap.set(sheet, { yPercent: 101, y: 0 });
   root.classList.remove('arriving');
   return new Promise((done) => {
-    const count = { n: 1 };
+    // The mark arrives, then becomes the name: one path morphing from the arch to the lettering.
+    const shape = $('[data-morph-in]', loader);
     gsap
       .timeline()
-      .from($$('.loader-in > p'), { y: 18, opacity: 0, duration: 0.8, stagger: 0.12 })
-      .to('.loader-rule', { scaleX: 1, duration: 1.3, ease: 'power2.inOut' }, 0.15)
-      .to(count, { n: 100, duration: 1.3, ease: 'power2.inOut', onUpdate: () => ($('[data-count]').textContent = String(Math.round(count.n)).padStart(2, '0')) }, 0.15)
-      .to(loader, { yPercent: -100, duration: 1, ease: 'expo.inOut', onStart: () => setTimeout(done, 380), onComplete: () => (loader.remove(), root.classList.remove('first')) }, '+=0.15');
+      .from(shape, { opacity: 0, scale: 0.86, transformOrigin: '50% 50%', duration: 1 })
+      .to(shape, { morphSVG: toName, duration: 1.5, ease: 'expo.inOut' }, '+=0.45')
+      .from($$('.loader-ch, .loader-role', loader), { opacity: 0, y: 12, duration: 0.7, stagger: 0.12 }, '-=0.45')
+      .to(loader, { yPercent: -100, duration: 1, ease: 'expo.inOut', onStart: () => setTimeout(done, 380), onComplete: () => (loader.remove(), root.classList.remove('first')) }, '+=0.55');
+  });
+}
+
+/* ---------- the logo in the footer turns from name to mark and back while it is on screen ---------- */
+function morphs() {
+  if (reduced) return;
+  $$('[data-morph-loop]').forEach((shape) => {
+    const morph = gsap.to(shape, { morphSVG: toName, duration: 1, ease: 'none', paused: true }).progress(1); // rests as the name
+    const tl = gsap
+      .timeline({ repeat: -1, paused: true })
+      .to(morph, { progress: 0, duration: 1.4, ease: 'expo.inOut' }, '+=1.6')
+      .to(morph, { progress: 1, duration: 1.4, ease: 'expo.inOut' }, '+=2.2');
+    ScrollTrigger.create({ trigger: shape, start: 'top bottom', end: 'bottom top', onToggle: (st) => (st.isActive ? tl.play() : tl.pause()) });
+  });
+}
+
+/* ---------- the journey: each drawing is inked in, lit and numbered as its chapter arrives ---------- */
+function journey() {
+  if (reduced) return;
+  $$('.chap').forEach((chap) => {
+    const strokes = $$('[data-draw] path, [data-draw] circle', chap);
+    const glow = $('[data-glow]', chap);
+    const ghost = $('[data-ghost]', chap);
+    gsap
+      .timeline({ scrollTrigger: { trigger: chap, start: 'top 82%', end: 'center 48%', scrub: 0.7 } })
+      .fromTo(chap, { '--p': 0 }, { '--p': 1, ease: 'none', duration: 1 }, 0)
+      .fromTo(strokes, { drawSVG: '0%' }, { drawSVG: '100%', ease: 'power1.inOut', duration: 0.7, stagger: { amount: 0.5 } }, 0)
+      .fromTo(glow, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, ease: 'power2.out', duration: 0.8 }, 0.3);
+    gsap.fromTo(ghost, { xPercent: 22 }, { xPercent: -14, ease: 'none', scrollTrigger: { trigger: chap, start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.fromTo($('[data-draw]', chap), { yPercent: 7 }, { yPercent: -7, ease: 'none', scrollTrigger: { trigger: chap, start: 'top bottom', end: 'bottom top', scrub: true } });
   });
 }
 
@@ -139,9 +176,6 @@ function reveals(ready) {
       .fromTo(el, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut' })
       .fromTo(im, { scale: 1.22 }, { scale: 1, duration: 1.8 }, 0);
   });
-
-  // The picture behind each chapter of the journey drifts a little slower than the page.
-  $$('[data-drift]').forEach((el) => gsap.fromTo(el, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: el.closest('.chap'), start: 'top bottom', end: 'bottom top', scrub: true } }));
 
   // The opening statement is read word by word as it scrolls through the screen.
   $$('[data-scrub]').forEach((el) => {
@@ -268,6 +302,8 @@ async function boot() {
     hero(ready);
     steps(); // the pinned section is set up before the triggers below it
     reveals(ready);
+    journey();
+    morphs();
   }
   folio();
   ScrollTrigger.refresh();

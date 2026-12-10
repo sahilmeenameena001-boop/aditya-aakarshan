@@ -286,38 +286,37 @@ export const story = [
   'In 2018 he qualified as an Advocate-on-Record of the Supreme Court of India and set up his own chambers. On LinkedIn he describes himself in three words: Counsel, Lawyer and Advocate-on-Record.',
 ];
 
-// The journey, in chapters: [label, heading, paragraphs, art]. Art is a photograph (public/images/j-*.webp)
-// or a line drawing (ART in scripts/build-pages.mjs). Education and enrolment are deliberately left out.
+// The journey, in chapters: [label, heading, paragraphs, drawing]. The drawing is a key of ART in
+// scripts/build-pages.mjs. Education and enrolment are deliberately left out.
 // Sources: SuperLawyer interview (30 Nov 2024) and his LinkedIn profile.
 export const journey = [
   ['Early years', 'A small town, and a mother at the Bar', [
     'His mother joined the legal profession at the age of 45. By then his elder brother had joined the Army, his elder sister was in college studying medicine, and he was moving from Class 10 to Class 11. He names her resilience as the first influence on his choice of career.',
     'He was also a child who read the newspaper from end to end. The stories lawyers told, and the independence the profession offered, did the rest.',
-  ], { draw: 'paper' }],
+  ], 'paper'],
   ['The junior years', 'One case at a time', [
     'He starts in Delhi as a chamber junior, assisting other lawyers one case at a time.',
     'Of those years he recalls uncertain income, fees that came late and the work of keeping a client once found. His answer was to treat a slow week as time to read, prepare and meet people. He credits his seniors, who pass work and clients to the juniors they trust.',
-  ], { photo: 'j-reports' }],
+  ], 'briefs'],
   ['2018', 'Advocate-on-Record', [
     'He qualifies as an Advocate-on-Record of the Supreme Court of India and sets up his own chambers. Asked why he went independent, he has said “it was a matter of timing.”',
     'He says the role deepened his grasp of the law, sharpened his written and oral advocacy, and widened the circle of lawyers he works with across the country.',
-  ], { photo: 'j-court' }],
+  ], 'court'],
   ['At the Bar', 'Elected by his peers', [
     'He is elected a member of the Supreme Court Advocates-on-Record Association, and finishes runner-up in the first Hackathon organised by the Supreme Court.',
-  ], { draw: 'scales' }],
+  ], 'scales'],
   ['In court', 'A question of equality in sports broadcasting', [
     'One matter he has described concerned the Sports Broadcasting Signals (Mandatory Sharing with Prasar Bharati) Act, 2007, under which sporting events are notified as events of national importance. The challenge was under Article 14 of the Constitution: with no objective criteria for choosing events, the notifications were said to be arbitrary.',
     'He prepared it with research on Article 14, a study of Australia’s anti-siphoning list and the United Kingdom’s listed events, a close reading of the notifications themselves, and mock arguments with colleagues before the matter came up for admission.',
-  ], { photo: 'j-preamble' }],
+  ], 'book'],
   ['2023', 'Lawyers on Borders', [
     'In November 2023 the KhushHal Bharat Public Charitable Trust and VanGuard Legal, the firm he leads, begin Lawyers on Borders: a helpline, free legal consultancy and litigation support for serving and retired soldiers and their families, in civil, criminal, service and consumer matters.',
     'By late 2024 it had helped more than 50 soldiers and families. He calls it “a way to repay our debt to the country.”',
-  ], { draw: 'ridge' }],
+  ], 'ridge'],
   ['Today', 'Two desks, kept apart', [
     'He runs his chambers in the Supreme Court and leads VanGuard Legal, which are separate entities in separate offices, with a team handling the firm’s daily work. In his free hours he tests artificial intelligence tools on legal questions, out of curiosity about where the profession is going.',
-  ], { photo: 'j-shelf' }],
+  ], 'lamps'],
 ];
-export const journeyCredit = 'Photographs: Supreme Court of India by Legaleagle86 (CC BY-SA 3.0); law reports by David Whelan and library shelf by Dominic (CC0); the Preamble to the Constitution of India (public domain). All via Wikimedia Commons, shown in black and white.';
 
 // His advice to young lawyers and his view of routine, paraphrased from the same interview.
 export const counsel = [

@@ -2,13 +2,15 @@
 // Runs automatically before `npm run dev` and `npm run build`.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { site, nav, statement, practice, steps, forums, principles, aor, faqs, disclaimer, interview, story, journey, beyond, glance, counsel, routine, journeyCredit, RECORD_AREAS } from '../src/content.mjs';
+import { site, nav, statement, practice, steps, forums, principles, aor, faqs, disclaimer, interview, story, journey, beyond, glance, counsel, routine, RECORD_AREAS } from '../src/content.mjs';
 import { posts, topics } from '../src/posts.mjs';
+
+import { MARK, MARK_VIEWBOX, NAME, NAME_VIEWBOX, CHAMBERS, CHAMBERS_VIEWBOX, STAGE_VIEWBOX, STAGE_MARK, STAGE_NAME } from '../src/marks.js';
 
 const ROOT = join(import.meta.dirname, '..');
 const YEAR = new Date().getFullYear();
 const FONTS = 'https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Lato:wght@300;400;700&display=swap';
-const DIMS = { 'j-reports': [1400, 913], 'j-court': [1400, 721], 'j-preamble': [1400, 1016], 'j-shelf': [1400, 784], lamp: [1080, 1350], desk: [1080, 1350], portrait: [1080, 1350], study: [1080, 1350], robes: [800, 752] };
+const DIMS = { lamp: [1080, 1350], desk: [1080, 1350], portrait: [1080, 1350], study: [1080, 1350], robes: [800, 752] };
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const pad = (n) => String(n).padStart(2, '0');
@@ -61,21 +63,36 @@ function capitaliseProcedures(html) {
   return html.slice(0, at) + body.join('');
 }
 
-/* ---------- line drawings behind the journey chapters ---------- */
-const lines = (y0, n, x0, x1, gap) => Array.from({ length: n }, (_, k) => `M${x0} ${y0 + k * gap}H${k === n - 1 ? x0 + (x1 - x0) * 0.6 : x1}`).join('');
+/* ---------- the logo (generated from the client's PDF by scripts/extract-logo.py) ---------- */
+// The mark is defined once per page and reused with <use>. The name and "Chambers of" are drawn letter by letter.
+const sprite = `<svg class="sprite" width="0" height="0" aria-hidden="true"><defs><symbol id="mk" viewBox="${MARK_VIEWBOX}"><path d="${MARK}"/></symbol></defs></svg>`;
+const mark = (cls = '') => `<svg class="mk ${cls}" viewBox="${MARK_VIEWBOX}" aria-hidden="true"><use href="#mk"/></svg>`;
+const glyphs = (vb, paths, cls) => `<svg class="${cls}" viewBox="${vb}" aria-hidden="true">${paths.map((d) => `<path d="${d}"/>`).join('')}</svg>`;
+const wordmark = `<span class="wm">${glyphs(CHAMBERS_VIEWBOX, CHAMBERS, 'wm-ch')}${glyphs(NAME_VIEWBOX, NAME, 'wm-name')}</span>`;
+// One path that morphs between the mark and the name (see morphs() in src/main.js).
+const stage = (cls, start, attr) => `<svg class="stage ${cls}" viewBox="${STAGE_VIEWBOX}" role="img" aria-label="${esc(site.firm)}"><path ${attr} d="${start === 'mark' ? STAGE_MARK : STAGE_NAME}"/></svg>`;
+
+/* ---------- line drawings for the journey: drawn on as each chapter scrolls in ---------- */
+const hlines = (y0, n, x0, x1, gap) => Array.from({ length: n }, (_, k) => `<path d="M${x0} ${y0 + k * gap}H${k === n - 1 ? x0 + (x1 - x0) * 0.6 : x1}"/>`).join('');
 const ART = {
   // a folded newspaper
-  paper: `<path d="M70 60h250v190a14 14 0 0 1-14 14H84a14 14 0 0 1-14-14zM320 96h30v154a14 14 0 0 1-28 0"/><path d="M96 88h198M96 104h198"/><path d="M96 126h92v70H96z"/><path d="${lines(128, 6, 204, 294, 13)}${lines(214, 3, 96, 294, 13)}"/>`,
+  paper: `<path d="M70 60h250v190a14 14 0 0 1-14 14H84a14 14 0 0 1-14-14z"/><path d="M320 96h30v154a14 14 0 0 1-28 0"/><path class="ac" d="M96 88h198"/><path class="ac" d="M96 104h198"/><path d="M96 126h92v70H96z"/>${hlines(128, 6, 204, 294, 13)}${hlines(214, 3, 96, 294, 13)}`,
+  // a stack of briefs tied with tape, and a pen
+  briefs: `<path d="M80 232h240v26H80z"/><path d="M94 206h220v26H94z"/><path d="M74 180h238v26H74z"/><path d="M98 154h214v26H98z"/><path class="ac" d="M188 154v104"/><path class="ac" d="M208 154v104"/><g class="nod"><path d="M246 150l62-90 16 11-62 90-20 7z"/><path d="M297 76l16 11"/></g>`,
+  // the dome and colonnade of the Court
+  court: `<path d="M44 256h312"/><path d="M58 242h284"/>${[92, 135, 178, 222, 265, 308].map((x) => `<path d="M${x} 242V160"/>`).join('')}<path d="M70 160h260"/><path d="M82 146h236"/><path d="M152 146v-34h96v34"/><path d="M152 112a48 48 0 0 1 96 0"/><path d="M200 64V34"/><g class="flutter"><path class="ac" d="M200 34h22l-6 7 6 7h-22"/></g>`,
   // the scales of justice
-  scales: `<path d="M200 44v206M150 262h100M168 250h64"/><circle cx="200" cy="36" r="8"/><path d="M84 84q116-26 232 0"/><path d="M84 84l-44 92h88zM316 84l-44 92h88z"/><path d="M40 176a44 22 0 0 0 88 0M272 176a44 22 0 0 0 88 0"/>`,
+  scales: `<path d="M200 44v206"/><path d="M150 262h100"/><path d="M168 250h64"/><circle cx="200" cy="36" r="8"/><g class="sway"><path class="ac" d="M84 84q116-26 232 0"/><path d="M84 84l-44 92h88z"/><path d="M316 84l-44 92h88z"/><path d="M40 176a44 22 0 0 0 88 0"/><path d="M272 176a44 22 0 0 0 88 0"/></g>`,
+  // an open book, with the sign of equality on the page
+  book: `<path d="M200 96c-30-18-80-20-120-8v150c40-12 90-10 120 8 30-18 80-20 120-8V88c-40-12-90-10-120 8z"/><path d="M200 96v150"/><g class="pulse"><path class="ac" d="M110 150h60"/><path class="ac" d="M110 172h60"/></g>${hlines(140, 5, 230, 292, 16)}`,
   // a mountain border, with a post on the ridge
-  ridge: `<path d="M10 236l70-96 38 46 62-112 60 98 44-52 106 116"/><path d="M10 262l96-58 64 34 76-50 70 44 74-30"/><path d="M180 74V36m0 0h30l-8 9 8 9h-30"/><path d="M118 186l-16 30M240 172l14 34M284 120l-12 26"/>`,
+  ridge: `<path d="M10 236l70-96 38 46 62-112 60 98 44-52 106 116"/><path d="M10 262l96-58 64 34 76-50 70 44 74-30"/><path d="M180 74V36"/><g class="flutter" style="transform-origin:180px 45px"><path class="ac" d="M180 36h30l-8 9 8 9h-30"/></g><path d="M118 186l-16 30"/><path d="M240 172l14 34"/><path d="M284 120l-12 26"/>`,
+  // two desks, each with its own lamp
+  lamps: `<path d="M40 250h130"/><path d="M230 250h130"/><path d="M105 250v-74"/><path d="M105 176l-36-52h72z"/><path d="M295 250v-74"/><path d="M295 176l-36-52h72z"/><g class="pulse"><path class="ac" d="M77 190h56"/><path class="ac" d="M85 204h40"/></g><g class="pulse late"><path class="ac" d="M267 190h56"/><path class="ac" d="M275 204h40"/></g>`,
 };
-const chapArt = (a) =>
-  a.photo
-    ? `<div class="chap-art chap-photo" aria-hidden="true"><img src="/images/${a.photo}-lg.webp" srcset="/images/${a.photo}-sm.webp 760w, /images/${a.photo}-lg.webp 1400w" sizes="(min-width: 700px) 60vw, 100vw" width="${DIMS[a.photo][0]}" height="${DIMS[a.photo][1]}" alt="" loading="lazy" decoding="async" data-drift></div>`
-    : `<div class="chap-art chap-draw" aria-hidden="true"><svg viewBox="0 0 400 300" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-drift>${ART[a.draw]}</svg></div>`;
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
+const chapArt = (key, k) =>
+  `<div class="chap-art" aria-hidden="true"><span class="chap-ghost" data-ghost>${ROMAN[k]}</span><i class="chap-glow" data-glow></i><svg viewBox="0 0 400 300" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" data-draw>${ART[key]}</svg></div>`;
 
 /* ---------- shared chrome ---------- */
 const head = ({ title, description, path }) => `<!doctype html>
@@ -99,11 +116,12 @@ const head = ({ title, description, path }) => `<!doctype html>
 <script>(function(d){var c=d.documentElement.classList;c.add('js');try{if(!sessionStorage.getItem('aa-seen'))c.add('first');if(sessionStorage.getItem('aa-leave'))c.add('arriving')}catch(e){}setTimeout(function(){if(!window.__aa)c.remove('js','first','arriving')},6000)})(document)</script>
 </head>`;
 
-const brand = `<a class="brand" href="/" aria-label="${esc(site.firm)}, home"><span class="brand-mark" aria-hidden="true">A<i>A</i></span><span class="brand-text"><small>Chambers of</small><b>${esc(site.name)}</b></span></a>`;
+const brand = `<a class="brand" href="/" aria-label="${esc(site.firm)}, home">${mark('brand-mark')}${wordmark}</a>`;
 
 const header = (path) => `
-<div class="loader" aria-hidden="true"><div class="loader-in"><p class="loader-item">Item No. <b data-count>01</b></p><p class="loader-name">${esc(site.firm)}</p><i class="loader-rule"></i><p class="loader-role">${esc(site.role)} · ${esc(site.court)}</p></div></div>
-<div class="sheet" aria-hidden="true"><span>§</span></div>
+${sprite}
+<div class="loader" aria-hidden="true"><div class="loader-in">${glyphs(CHAMBERS_VIEWBOX, CHAMBERS, 'loader-ch')}${stage('loader-stage', 'mark', 'data-morph-in')}<p class="loader-role">${esc(site.role)} · ${esc(site.court)}</p></div></div>
+<div class="sheet" aria-hidden="true">${mark('sheet-mark')}</div>
 <aside class="folio" aria-hidden="true"><span class="folio-name">A.A.</span><i></i><span class="folio-sec" data-folio-label>Chambers</span><i></i><span class="folio-n" data-folio-n>00</span></aside>
 <a class="skip" href="#main">Skip to content</a>
 <header class="header" data-header>
@@ -143,7 +161,7 @@ const footer = () => `
   <div class="wrap">
     <div class="footer-top">
       <div class="footer-brand">
-        <p class="footer-name">${esc(site.firm)}</p>
+        ${glyphs(CHAMBERS_VIEWBOX, CHAMBERS, 'footer-ch')}${stage('footer-stage', 'name', 'data-morph-loop')}
         <p class="footer-role">${esc(site.role)} · ${esc(site.court)}</p>
       </div>
       <nav class="footer-col" aria-label="Footer">
@@ -370,7 +388,7 @@ const about = () =>
     ${journey
       .map(
         ([when, t, d, a], k) => `<li class="chap">
-      ${chapArt(a)}
+      ${chapArt(a, k)}
       <div class="wrap chap-in">
         <p class="chap-n" data-rise><span>${ROMAN[k]}</span>${esc(when)}</p>
         <div class="chap-copy"><h3 data-rise>${esc(t)}</h3>${d.map((x) => `<p data-rise>${esc(x)}</p>`).join('')}</div>
@@ -380,7 +398,6 @@ const about = () =>
       .join('\n    ')}
   </ol>
   <div class="wrap">
-    <p class="chap-credit" data-rise>${esc(journeyCredit)}</p>
     <figure class="pull" data-rise>
       <blockquote>${V(`“${esc(interview.quote)}”`)}</blockquote>
       <figcaption><span>${esc(site.name)}</span><a href="${interview.url}" target="_blank" rel="noopener">${esc(interview.label)}</a></figcaption>

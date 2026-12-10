@@ -10,7 +10,10 @@ Website for Aakarshan Aditya, Advocate-on-Record, Supreme Court of India.
 
 - Office address (`site.address` in `src/content.mjs`; empty values are not shown).
 - The contact form opens the visitor's email app addressed to the chambers. Set `site.formEndpoint` to send it directly instead.
-- Logo. The "AA" mark and wordmark are typeset placeholders.
 - The domain used in `site.url`.
 - His approval of the journey section (from his SuperLawyer interview and LinkedIn profile) and of the posts chosen for the Writing section.
 - Whether he takes work in the eight further practice areas (Divorce & Family to Employment & Labour); they were added at the agency's instruction, not from his court record.
+
+## Logo
+
+The mark, the name and "Chambers of" are extracted from `LOGO/AAKARSHAN ADITYA.pdf` (middle direction) by `npm run logo` into `src/marks.js`. If the logo changes, run that, then `npm run dev` and `node scripts/precompile-morph.mjs` to regenerate `src/morph.js` (the precomputed mark-to-name morph).
