@@ -10,8 +10,8 @@ export const site = {
   city: 'New Delhi',
   url: 'https://aakarshanaditya.in',
   // Fill these in when the client sends them; empty values are simply not shown.
-  phone: '',
-  email: '',
+  phone: '+91 99710 60333',
+  email: 'aakarshanofficial@gmail.com',
   address: '',
   linkedin: 'https://www.linkedin.com/in/aakarshanaditya/',
   formEndpoint: '',
