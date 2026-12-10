@@ -21,6 +21,46 @@ const img = (name, alt, { sizes = '100vw', eager = false } = {}) =>
 const btn = (label, href, cls = '') => `<a class="btn ${cls}" href="${href}"><span>${esc(label)}</span>${arrow}</a>`;
 const sec = (n, label) => `<p class="sec"><span>§ ${pad(n)}</span>${esc(label)}</p>`;
 
+/* ---------- legal procedures are written as proper nouns ---------- */
+// Longest phrases first, so "Special Leave Petitions" wins over "Petitions".
+const PROCEDURES = [
+  'special leave petitions', 'special leave petition', 'civil appeals', 'criminal appeals', 'statutory appeals', 'appeals', 'appeal',
+  'transfer petitions', 'review petitions', 'review petition', 'curative petitions', 'contempt petitions', 'writ petitions', 'writ petition', 'writ jurisdiction', 'writs', 'writ',
+  'criminal miscellaneous petitions', 'civil miscellaneous petitions', 'criminal petitions', 'civil petitions', 'company and insolvency petitions', 'company petitions', 'insolvency petitions', 'petitions', 'petition',
+  'recovery suits', 'civil suits', 'suits', 'suit', 'commercial recovery', 'contract enforcement', 'specific performance', 'quashing', 'bail',
+  'trials', 'trial', 'conviction', 'acquittal', 'sentence', 'pleadings', 'pleading', 'applications', 'application', 'drafting', 'filing', 'hearing', 'review', 'contempt', 'limitation',
+  'legal notice', 'family disputes', 'family matters', 'civil disputes', 'criminal matters', 'civil matters', 'company matters', 'criminal cases', 'criminal case', 'fundamental rights', 'corporate obligations',
+].sort((a, b) => b.length - a.length);
+const SMALL = new Set(['and', 'of', 'in', 'the', 'to', 'for', 'on', 'under']);
+const proper = (m) => m.replace(/[A-Za-z]+/g, (w, i) => (i > 0 && SMALL.has(w.toLowerCase()) ? w.toLowerCase() : w[0].toUpperCase() + w.slice(1)));
+const PROC_RE = new RegExp(String.raw`(?<![\w-])(` + PROCEDURES.map((x) => x.replace(/ /g, String.raw`\s+`)).join('|') + String.raw`)(?![\w-])`, 'gi');
+// Visible text in <body> only: never tags, attributes, scripts or SVG, and never the advocate's own
+// writing, which is wrapped in V(...) and kept word for word.
+const V = (html) => `<!--v-->${html}<!--/v-->`;
+function capitaliseProcedures(html) {
+  const at = html.indexOf('<body');
+  let skip = 0;
+  const body = html
+    .slice(at)
+    .split(/(<!--v-->[\s\S]*?<!--\/v-->)/)
+    .map((chunk) =>
+      chunk.startsWith('<!--v-->')
+        ? chunk.slice(8, -9)
+        : chunk
+            .split(/(<[^>]+>)/)
+            .map((part) => {
+              if (part.startsWith('<')) {
+                if (/^<(script|style|svg)\b/i.test(part) && !part.endsWith('/>')) skip++;
+                else if (/^<\/(script|style|svg)>/i.test(part)) skip = Math.max(0, skip - 1);
+                return part;
+              }
+              return skip ? part : part.replace(PROC_RE, proper);
+            })
+            .join('')
+    );
+  return html.slice(0, at) + body.join('');
+}
+
 /* ---------- shared chrome ---------- */
 const head = ({ title, description, path }) => `<!doctype html>
 <html lang="en-IN">
@@ -123,7 +163,8 @@ const footer = () => `
   </div>
 </div>`;
 
-const page = (meta, body) => `${head(meta)}
+const page = (meta, body) =>
+  capitaliseProcedures(`${head(meta)}
 <body data-page="${meta.id}">
 ${header(meta.path)}
 <main id="main">
@@ -133,7 +174,7 @@ ${footer()}
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
-`;
+`);
 
 const phero = ({ crumbs, title, lead, folio, small }) => `
 <section class="phero" data-folio="${esc(folio)}">
@@ -173,8 +214,8 @@ const notes = (list) => `
       (n) => `<li class="row" data-rise>
     <a href="/writing/${n.slug}/">
       <span class="row-n">${n.year}</span>
-      <span class="row-t">${esc(n.title)}</span>
-      <span class="row-d">${esc(excerpt(n.body[0]))}</span>
+      <span class="row-t">${V(esc(n.title))}</span>
+      <span class="row-d">${V(esc(excerpt(n.body[0])))}</span>
       <span class="row-go">${arrow}</span>
     </a>
   </li>`
@@ -311,7 +352,7 @@ const about = () =>
       ${journey.map(([y, t, d]) => `<li data-rise><span class="journey-y">${esc(y)}</span><div><h3>${esc(t)}</h3><p>${esc(d)}</p></div></li>`).join('\n      ')}
     </ol>
     <figure class="pull" data-rise>
-      <blockquote>“${esc(interview.quote)}”</blockquote>
+      <blockquote>${V(`“${esc(interview.quote)}”`)}</blockquote>
       <figcaption><span>${esc(site.name)}</span><a href="${interview.url}" target="_blank" rel="noopener">${esc(interview.label)}</a></figcaption>
     </figure>
   </div>
@@ -393,7 +434,7 @@ const postPage = (n, i) => {
   const next = posts[(i + 1) % posts.length];
   return page(
     { id: 'post', path: `/writing/${n.slug}/`, title: `${n.title} | ${site.name}`, description: excerpt(n.body[0], 155) },
-    `${phero({ small: true, folio: n.topic, crumbs: [{ label: 'Chambers', href: '/' }, { label: 'Writing', href: '/writing/' }, { label: n.topic }], title: esc(n.title) })}
+    `${phero({ small: true, folio: n.topic, crumbs: [{ label: 'Chambers', href: '/' }, { label: 'Writing', href: '/writing/' }, { label: n.topic }], title: V(esc(n.title)) })}
 
 <article class="post">
   <div class="wrap post-grid">
@@ -403,7 +444,7 @@ const postPage = (n, i) => {
       <a class="link link-dark" href="${site.linkedin}" target="_blank" rel="noopener">Follow on LinkedIn ${arrow}</a>
     </aside>
     <div class="post-body">
-      ${n.body.map((t, k) => `<p${k === 0 ? ' class="post-lead"' : ''} data-rise>${esc(t)}</p>`).join('\n      ')}
+      ${V(n.body.map((t, k) => `<p${k === 0 ? ' class="post-lead"' : ''} data-rise>${esc(t)}</p>`).join('\n      '))}
       <p class="post-sign" data-rise>— ${esc(site.name)}</p>
     </div>
   </div>
@@ -412,7 +453,7 @@ const postPage = (n, i) => {
 <a class="next" href="/writing/${next.slug}/" data-folio="Next">
   <div class="wrap">
     <p class="sec"><span>Next</span>${esc(next.topic)}</p>
-    <p class="next-title next-title-sm">${esc(next.title)} ${arrow}</p>
+    <p class="next-title next-title-sm">${V(esc(next.title))} ${arrow}</p>
   </div>
 </a>
 ${cta(1)}`

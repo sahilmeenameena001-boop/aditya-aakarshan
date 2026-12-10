@@ -66,7 +66,7 @@ export const practice = [
     title: 'Writ & High Court Matters',
     short: 'Civil and Criminal Writ Petitions before the High Court and the Supreme Court.',
     intro:
-      'When a public authority acts without power, without hearing or without reason, the remedy is a Writ. The chambers file and argue Writ Petitions, both Civil and Criminal, before the High Court and the Supreme Court, on constitutional questions and the enforcement of fundamental rights.',
+      'When a public authority acts beyond its power, unfairly or without reason, the remedy is a Writ. The chambers file and argue Writ Petitions, both Civil and Criminal, before the High Court and the Supreme Court, on constitutional questions and the enforcement of fundamental rights.',
     points: [
       ['Writ Petitions (Civil)', 'Petitions against orders and inaction of governments, statutory bodies and tribunals.'],
       ['Writ Petitions (Criminal)', 'Petitions in criminal matters, including those that concern personal liberty.'],
@@ -81,7 +81,7 @@ export const practice = [
     title: 'Civil & Miscellaneous Litigation',
     short: 'Contempt, Review and Curative Petitions, and civil petitions before the High Court and the Supreme Court.',
     intro:
-      'A judgment is not always the end of a case. The chambers act in Contempt, Review and Curative Petitions before the Supreme Court and the High Court, and in miscellaneous civil petitions before the High Court.',
+      'A judgment is not always the end of a case. The chambers act in Contempt, Review and Curative Petitions before the Supreme Court and the High Court, and in Civil Miscellaneous Petitions before the High Court.',
     points: [
       ['Contempt Petitions', 'Petitions to enforce orders that have not been obeyed, and their defence.'],
       ['Review Petitions', 'Petitions asking a court to correct an error apparent on the face of its own judgment.'],
@@ -116,8 +116,8 @@ export const steps = [
 
 export const forums = [
   ['Supreme Court of India', 'Special Leave Petitions, Civil and Criminal Appeals, Transfer Petitions, and Review, Curative and Contempt Petitions, filed on record.'],
-  ['High Court', 'Civil and Criminal Writ Petitions, Quashing, Company petitions and miscellaneous civil and criminal petitions.'],
-  ['District Courts', 'Recovery Suits and other civil and criminal matters at trial.'],
+  ['High Court', 'Civil and Criminal Writ Petitions, Quashing, Company Petitions and Civil and Criminal Miscellaneous Petitions.'],
+  ['District Courts', 'Recovery Suits and other Civil and Criminal Matters at Trial.'],
 ];
 
 export const principles = [
