@@ -2,7 +2,7 @@
 // Runs automatically before `npm run dev` and `npm run build`.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { site, nav, statement, practice, steps, forums, principles, aor, faqs, disclaimer, interview, story, journey, beyond, glance } from '../src/content.mjs';
+import { site, nav, statement, practice, steps, forums, principles, aor, faqs, disclaimer, interview, story, journey, beyond, glance, counsel, routine, RECORD_AREAS } from '../src/content.mjs';
 import { posts, topics } from '../src/posts.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -12,7 +12,7 @@ const DIMS = { lamp: [1080, 1350], desk: [1080, 1350], portrait: [1080, 1350], s
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const pad = (n) => String(n).padStart(2, '0');
-const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen'];
 const count = WORDS[practice.length];
 const Count = count[0].toUpperCase() + count.slice(1);
 const arrow = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
@@ -83,7 +83,7 @@ const head = ({ title, description, path }) => `<!doctype html>
 <script>(function(d){var c=d.documentElement.classList;c.add('js');try{if(!sessionStorage.getItem('aa-seen'))c.add('first');if(sessionStorage.getItem('aa-leave'))c.add('arriving')}catch(e){}setTimeout(function(){if(!window.__aa)c.remove('js','first','arriving')},6000)})(document)</script>
 </head>`;
 
-const brand = `<a class="brand" href="/" aria-label="${esc(site.firm)}, home"><span class="brand-mark" aria-hidden="true">A<i>A</i></span><span class="brand-text"><b>${esc(site.name)}</b><small>Law Chambers</small></span></a>`;
+const brand = `<a class="brand" href="/" aria-label="${esc(site.firm)}, home"><span class="brand-mark" aria-hidden="true">A<i>A</i></span><span class="brand-text"><small>Chambers of</small><b>${esc(site.name)}</b></span></a>`;
 
 const header = (path) => `
 <div class="loader" aria-hidden="true"><div class="loader-in"><p class="loader-item">Item No. <b data-count>01</b></p><p class="loader-name">${esc(site.firm)}</p><i class="loader-rule"></i><p class="loader-role">${esc(site.role)} · ${esc(site.court)}</p></div></div>
@@ -185,11 +185,12 @@ const phero = ({ crumbs, title, lead, folio, small }) => `
   </div>
 </section>`;
 
-const rows = () => `
+const rows = (from = 0, to = practice.length) => `
 <ol class="rows">
   ${practice
+    .slice(from, to)
     .map(
-      (p, i) => `<li class="row" data-rise>
+      (p, k, a, i = from + k) => `<li class="row" data-rise>
     <a href="/practice/${p.slug}/">
       <span class="row-n">${pad(i + 1)}</span>
       <span class="row-t">${esc(p.title)}</span>
@@ -226,7 +227,7 @@ const notes = (list) => `
 /* ---------- pages ---------- */
 const home = () =>
   page(
-    { id: 'home', path: '/', title: `${site.firm} | ${site.role}, ${site.court}`, description: `${site.firm}, ${site.city}. ${site.role} of the ${site.court}. Criminal Litigation, Civil Litigation, Writ Petitions and Commercial Recovery.` },
+    { id: 'home', path: '/', title: `${site.firm} | ${site.role}, ${site.court}`, description: `${site.firm}, ${site.city}. ${site.role} of the ${site.court}. Supreme Court Appeals, Criminal Litigation, Writ Petitions, Civil and Commercial matters.` },
     `
 <section class="hero dark" data-folio="Chambers" data-hero>
   <div class="hero-glow" aria-hidden="true"></div>
@@ -234,9 +235,9 @@ const home = () =>
     <div class="hero-copy">
       <p class="eyebrow" data-hero-fade>${esc(site.role)} <i></i> ${esc(site.court)}</p>
       <h1 class="hero-title" aria-label="${esc(site.firm)}">
+        <span class="ln ln-sub ln-pre"><span><em>Chambers of</em></span></span>
         <span class="ln"><span>Aakarshan</span></span>
         <span class="ln"><span>Aditya</span></span>
-        <span class="ln ln-sub"><span><em>Law Chambers</em></span></span>
       </h1>
       <p class="hero-lead" data-hero-fade>A litigation chambers in ${esc(site.city)}, on record before the ${esc(site.court)} and appearing in the High Court and the District Courts.</p>
       <div class="hero-cta" data-hero-fade>${btn('The practice', '/practice/', 'btn-light')}<a class="link" href="/contact/">Contact the chambers</a></div>
@@ -326,7 +327,7 @@ ${cta(7)}`
 
 const about = () =>
   page(
-    { id: 'about', path: '/about/', title: `${site.name}, ${site.role} | ${site.firm}`, description: `${site.name} is an ${site.role} of the ${site.court}, in practice in Delhi since 2011. He leads ${site.firm}.` },
+    { id: 'about', path: '/about/', title: `${site.name}, ${site.role} | ${site.firm}`, description: `${site.name} is an ${site.role} of the ${site.court}, in practice in Delhi since 2011 and on record since 2018.` },
     `${phero({ folio: 'The Advocate', crumbs: [{ label: 'Chambers', href: '/' }, { label: 'The Advocate' }], title: `${esc(site.name)},<br><em>on the record.</em>`, lead: `${site.role} of the ${site.court}. In practice since 2011, on record since 2018.` })}
 
 <section class="bio">
@@ -349,7 +350,7 @@ const about = () =>
       <h2 data-split>From a small town<br><em>to the Supreme Court.</em></h2>
     </header>
     <ol class="journey-list" data-journey>
-      ${journey.map(([y, t, d]) => `<li data-rise><span class="journey-y">${esc(y)}</span><div><h3>${esc(t)}</h3><p>${esc(d)}</p></div></li>`).join('\n      ')}
+      ${journey.map(([y, t, d]) => `<li><span class="journey-y" data-rise>${esc(y)}</span><div><h3 data-rise>${esc(t)}</h3>${d.map((x) => `<p data-rise>${esc(x)}</p>`).join('')}</div></li>`).join('\n      ')}
     </ol>
     <figure class="pull" data-rise>
       <blockquote>${V(`“${esc(interview.quote)}”`)}</blockquote>
@@ -384,10 +385,24 @@ const about = () =>
   </div>
 </section>
 
+<section class="counsel" data-folio="In his words">
+  <div class="wrap"><div class="area-grid counsel-grid">
+    <div class="area-side">
+      ${sec(5, 'In his words')}
+      <h2 class="counsel-h" data-split>What he tells<br><em>young lawyers.</em></h2>
+      ${routine.map((t) => `<p class="counsel-p" data-rise>${esc(t)}</p>`).join('\n      ')}
+      <p class="counsel-src" data-rise>Paraphrased from his <a href="${interview.url}" target="_blank" rel="noopener">conversation with SuperLawyer</a>, November 2024.</p>
+    </div>
+    <ol class="area-points">
+      ${counsel.map(([t, d], k) => `<li data-rise><span>${pad(k + 1)}</span><div><h3>${esc(t)}</h3><p>${esc(d)}</p></div></li>`).join('\n      ')}
+    </ol>
+  </div></div>
+</section>
+
 <section class="principles" data-folio="Principles">
   <div class="wrap">
     <header class="sec-head">
-      ${sec(5, 'Principles')}
+      ${sec(6, 'Principles')}
       <h2 data-split>Four words the chambers<br><em>work by.</em></h2>
     </header>
     <ul class="principles-list">
@@ -398,7 +413,7 @@ const about = () =>
 
 <section class="plates" data-folio="Chambers">
   <div class="wrap">
-    ${sec(6, 'In chambers')}
+    ${sec(7, 'In chambers')}
     <div class="plates-grid">
       <figure data-reveal>${img('desk', `${site.name} reading papers at his desk`, { sizes: '(min-width: 900px) 30vw, 90vw' })}<figcaption><span>Fig. 1</span>At the desk</figcaption></figure>
       <figure data-reveal>${img('robes', `${site.name} in court dress at his chambers`, { sizes: '(min-width: 900px) 30vw, 90vw' })}<figcaption><span>Fig. 2</span>In court dress</figcaption></figure>
@@ -406,7 +421,7 @@ const about = () =>
     </div>
   </div>
 </section>
-${cta(7)}`
+${cta(8)}`
   );
 
 const writingIndex = () =>
@@ -465,23 +480,30 @@ const practiceIndex = () =>
     { id: 'practice', path: '/practice/', title: `Practice areas | ${site.firm}`, description: `Practice areas of ${site.firm}: ${practice.map((p) => p.title).join(', ')}.` },
     `${phero({ folio: 'Practice', crumbs: [{ label: 'Chambers', href: '/' }, { label: 'Practice' }], title: `The practice,<br><em>in ${count} parts.</em>`, lead: 'Litigation from the District Courts to the Supreme Court of India. Each area below sets out what the chambers do in it.' })}
 
-<section class="index index-page">
+<section class="index index-page" data-folio="Before the courts">
   <div class="wrap">
-    ${sec(1, 'Index')}
-    ${rows()}
+    ${sec(1, 'Before the courts')}
+    ${rows(0, RECORD_AREAS)}
+  </div>
+</section>
+
+<section class="index index-page index-more" data-folio="Further areas">
+  <div class="wrap">
+    ${sec(2, 'Further areas of practice')}
+    ${rows(RECORD_AREAS)}
   </div>
 </section>
 
 <section class="courts" data-folio="Courts">
   <div class="wrap">
     <header class="sec-head">
-      ${sec(2, 'Courts')}
+      ${sec(3, 'Courts')}
       <h2 data-split>Where the chambers<br><em>appear.</em></h2>
     </header>
     ${forumList()}
   </div>
 </section>
-${cta(3)}`
+${cta(4)}`
   );
 
 const practicePage = (p, i) => {

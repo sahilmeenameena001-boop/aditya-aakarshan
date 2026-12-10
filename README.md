@@ -1,4 +1,4 @@
-# Aakarshan Aditya Law Chambers
+# Chambers of Aakarshan Aditya
 
 Website for Aakarshan Aditya, Advocate-on-Record, Supreme Court of India.
 
@@ -13,3 +13,4 @@ Website for Aakarshan Aditya, Advocate-on-Record, Supreme Court of India.
 - Logo. The "AA" mark and wordmark are typeset placeholders.
 - The domain used in `site.url`.
 - His approval of the journey section (from his SuperLawyer interview and LinkedIn profile) and of the posts chosen for the Writing section.
+- Whether he takes work in the eight further practice areas (Divorce & Family to Employment & Labour); they were added at the agency's instruction, not from his court record.

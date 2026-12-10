@@ -1,10 +1,11 @@
 // All copy for the site lives here. Run `npm run pages` after editing.
-// Facts about the advocate come from the client's brief only: name, Advocate-on-Record standing,
-// the four practice areas and the courts. Anything else is general legal information.
+// Facts about the advocate come from the INEX research file in CONTENT/, his SuperLawyer interview
+// (30 November 2024) and his LinkedIn profile. The practice areas after the first five were added at
+// the agency's instruction and are written as general legal information.
 
 export const site = {
   name: 'Aakarshan Aditya',
-  firm: 'Aakarshan Aditya Law Chambers',
+  firm: 'Chambers of Aakarshan Aditya',
   role: 'Advocate-on-Record',
   court: 'Supreme Court of India',
   city: 'New Delhi',
@@ -104,7 +105,130 @@ export const practice = [
     ],
     laws: ['Indian Contract Act, 1872', 'Specific Relief Act, 1963', 'Companies Act, 2013'],
   },
+  {
+    slug: 'divorce-family',
+    title: 'Divorce & Family',
+    short: 'Divorce, Custody, Maintenance and protection from Domestic Violence, handled in confidence.',
+    intro:
+      'A family dispute is decided in court but lived at home. The chambers advise and appear in Divorce, Custody, Maintenance and Domestic Violence matters, and in the Transfer Petitions and Appeals that such cases often lead to.',
+    points: [
+      ['Divorce', 'Divorce by Mutual Consent and contested Divorce, and Judicial Separation.'],
+      ['Custody and Guardianship', 'Custody, visitation and Guardianship of children, decided on the welfare of the child.'],
+      ['Maintenance and Alimony', 'Interim Maintenance, Maintenance and permanent Alimony for spouses, children and parents.'],
+      ['Domestic Violence', 'Protection, residence and monetary orders, and the defence of such proceedings.'],
+      ['Transfer of matrimonial cases', 'Transfer Petitions before the Supreme Court to move a matrimonial case from one State to another.'],
+    ],
+    laws: ['Hindu Marriage Act, 1955', 'Special Marriage Act, 1954', 'Guardians and Wards Act, 1890', 'Protection of Women from Domestic Violence Act, 2005'],
+  },
+  {
+    slug: 'corporate-commercial',
+    title: 'Corporate & Commercial',
+    short: 'Contracts, company law advice and the disputes that arise between shareholders, directors and businesses.',
+    intro:
+      'Most commercial disputes begin as a clause nobody read closely. The chambers advise businesses on contracts and company law, and act when a commercial relationship ends up in court.',
+    points: [
+      ['Contracts', 'Drafting and review of commercial agreements, and advice on breach and termination.'],
+      ['Company law advice', 'Advice to companies, directors and shareholders on their rights and duties.'],
+      ['Shareholder disputes', 'Disputes over oppression, mismanagement and control of a company.'],
+      ['Joint Ventures', 'Agreements between business partners, and the disputes that follow when they part.'],
+      ['Commercial litigation', 'Commercial disputes before the High Court and in Appeal to the Supreme Court.'],
+    ],
+    laws: ['Companies Act, 2013', 'Indian Contract Act, 1872', 'Commercial Courts Act, 2015'],
+  },
+  {
+    slug: 'arbitration-dispute-resolution',
+    title: 'Arbitration & Dispute Resolution',
+    short: 'Arbitration, Mediation and the court proceedings that begin, support and follow them.',
+    intro:
+      'Not every dispute is best decided by a judgment. The chambers act in Arbitration and Mediation, and in the court proceedings that appoint an arbitrator, protect a party in the meantime and test the award afterwards.',
+    points: [
+      ['Arbitration', 'Conduct of claims and defences before arbitral tribunals.'],
+      ['Appointment of arbitrators', 'Petitions to the High Court and the Supreme Court where the parties cannot agree on a tribunal.'],
+      ['Interim relief', 'Petitions to protect property, money or position while an Arbitration is pending.'],
+      ['Challenge and enforcement of awards', 'Petitions to set aside an award, Appeals from such orders, and enforcement.'],
+      ['Mediation', 'Negotiated settlement, in court-referred and private Mediation.'],
+    ],
+    laws: ['Arbitration and Conciliation Act, 1996', 'Mediation Act, 2023', 'Commercial Courts Act, 2015'],
+  },
+  {
+    slug: 'patents-trademarks',
+    title: 'Patents & Trademarks',
+    short: 'Protection and enforcement of Trademarks, Patents and Copyright.',
+    intro:
+      'A name, an invention or a piece of work is property only if it is protected and defended. The chambers advise on Trademarks, Patents and Copyright and act in disputes over their infringement.',
+    points: [
+      ['Trademarks', 'Advice on registration, and replies to objections and oppositions.'],
+      ['Patents', 'Advice on patent protection and disputes over validity and infringement.'],
+      ['Copyright', 'Protection of written, artistic and digital work, and licensing.'],
+      ['Infringement and passing off', 'Suits for Injunction and damages against misuse of a mark or a work.'],
+      ['Appeals', 'Appeals from orders in intellectual property matters to the High Court and the Supreme Court.'],
+    ],
+    laws: ['Trade Marks Act, 1999', 'Patents Act, 1970', 'Copyright Act, 1957'],
+  },
+  {
+    slug: 'cyber-law',
+    title: 'Cyber Law',
+    short: 'Online fraud, misuse of data and disputes that arise from digital transactions.',
+    intro:
+      'Business and private life have moved online, and so have their disputes. The chambers advise and act in matters of online fraud, misuse of data and identity, and digital transactions.',
+    points: [
+      ['Online fraud', 'Complaints and proceedings over financial fraud committed online.'],
+      ['Data and privacy', 'Advice and remedies where personal or business data is misused.'],
+      ['Online content', 'Defamation, impersonation and harassment on social media, and removal of content.'],
+      ['E-commerce disputes', 'Disputes between platforms, sellers and buyers.'],
+      ['Electronic evidence', 'Proof and admissibility of electronic records in civil and criminal proceedings.'],
+    ],
+    laws: ['Information Technology Act, 2000', 'Digital Personal Data Protection Act, 2023', 'Bharatiya Sakshya Adhiniyam, 2023'],
+  },
+  {
+    slug: 'taxation',
+    title: 'Taxation',
+    short: 'Tax notices, assessments and Appeals in direct and indirect tax matters.',
+    intro:
+      'A tax notice sets a deadline and expects an answer in a particular form. The chambers advise on notices and assessments and act in tax Appeals and Writ Petitions.',
+    points: [
+      ['Notices and assessments', 'Replies to notices and representation in assessment proceedings.'],
+      ['Direct tax', 'Disputes over income tax, including reassessment and penalty.'],
+      ['Goods and Services Tax', 'Disputes over demand, input tax credit, registration and refund.'],
+      ['Tax Appeals', 'Appeals to the High Court and the Supreme Court on questions of law.'],
+      ['Writ Petitions in tax matters', 'Challenges to notices and orders made without jurisdiction or in breach of natural justice.'],
+    ],
+    laws: ['Income-tax Act, 1961', 'Income-tax Act, 2025', 'Central Goods and Services Tax Act, 2017'],
+  },
+  {
+    slug: 'real-estate-property',
+    title: 'Real Estate & Property',
+    short: 'Title, sale and lease of property, and disputes over ownership and possession.',
+    intro:
+      'Property is usually a family’s largest asset and its longest dispute. The chambers advise on title, sale and lease, and act in Suits and Appeals over ownership, possession and Partition.',
+    points: [
+      ['Title due diligence', 'Examination of title before a purchase, loan or development.'],
+      ['Sale and lease', 'Drafting and review of agreements to sell, sale deeds and leases.'],
+      ['Possession and Injunction', 'Suits to recover possession and to restrain interference.'],
+      ['Partition', 'Division of jointly owned and ancestral property.'],
+      ['Homebuyer and builder disputes', 'Claims over delay, refund and possession against developers.'],
+    ],
+    laws: ['Transfer of Property Act, 1882', 'Registration Act, 1908', 'Specific Relief Act, 1963', 'Real Estate (Regulation and Development) Act, 2016'],
+  },
+  {
+    slug: 'employment-labour',
+    title: 'Employment & Labour',
+    short: 'Employment contracts, termination, workplace disputes and Service Matters.',
+    intro:
+      'An employment dispute affects a livelihood on one side and a workplace on the other. The chambers advise employers and employees and act in Service Matters and labour disputes.',
+    points: [
+      ['Employment contracts', 'Drafting and review of appointment letters, restrictive covenants and policies.'],
+      ['Termination', 'Advice and proceedings over dismissal, retrenchment and unpaid dues.'],
+      ['Workplace disputes', 'Disciplinary inquiries and complaints of harassment at the workplace.'],
+      ['Service Matters', 'Disputes of government and public sector employees over appointment, promotion and pension.'],
+      ['Labour law compliance', 'Advice to employers on wages, social security and industrial relations.'],
+    ],
+    laws: ['Industrial Relations Code, 2020', 'Code on Wages, 2019', 'Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Act, 2013'],
+  },
 ];
+
+// The first five areas come from the court-record research file; the rest were added afterwards.
+export const RECORD_AREAS = 5;
 
 export const steps = [
   ['The brief', 'You tell us what happened and what you need. We read every paper you have before we say what we think.'],
@@ -158,17 +282,47 @@ export const interview = {
 };
 
 export const story = [
-  'Aakarshan Aditya grew up in a small town. His mother joined the legal profession at the age of 45, at a time when his elder brother had joined the Army, his elder sister was studying medicine and he was moving from Class 10 to Class 11. Her example, the stories lawyers told and a habit of reading the newspaper every day drew him to the law.',
-  'He read law at Campus Law Centre, University of Delhi, and began practice in Delhi in 2011 as a chamber junior, assisting senior lawyers one case at a time. In 2018 he qualified as an Advocate-on-Record of the Supreme Court of India and set up independent practice.',
-  'Among the matters he has spoken about is a challenge in the Supreme Court, under Article 14 of the Constitution, to the way sporting events are notified as events of national importance under the Sports Broadcasting Signals (Mandatory Sharing with Prasar Bharati) Act, 2007.',
+  'He grew up in a small town, in a home where the law arrived late: his mother joined the legal profession at the age of 45. He read law at Campus Law Centre, University of Delhi, enrolled in 2011 and spent his first years as a chamber junior in Delhi.',
+  'In 2018 he qualified as an Advocate-on-Record of the Supreme Court of India and set up his own chambers. On LinkedIn he describes himself in three words: Counsel, Lawyer and Advocate-on-Record.',
 ];
 
+// [when, heading, paragraphs]. Sources: SuperLawyer interview (30 Nov 2024), LinkedIn profile, enrolment record.
 export const journey = [
-  ['2003–06', 'Bangalore University', 'Undergraduate studies.'],
-  ['2006–09', 'Campus Law Centre, University of Delhi', 'LL.B. Member of the Moot Court Society and Convener of the Corporate Law Society in 2008–09.'],
-  ['2011', 'Enrolment and first years', 'Enrols as an advocate (No. D/295/2011) and starts in Delhi as a chamber junior, assisting senior lawyers case by case.'],
-  ['2018', 'Advocate-on-Record', 'Qualifies as an Advocate-on-Record of the Supreme Court of India and begins independent practice.'],
-  ['2023', 'Lawyers on Borders', 'VanGuard Legal, the firm he leads alongside the chambers, launches free legal help for soldiers and their families.'],
+  ['Early years', 'A small town, and a mother at the Bar', [
+    'His mother joined the legal profession at the age of 45. By then his elder brother had joined the Army, his elder sister was in college studying medicine, and he was moving from Class 10 to Class 11. He names her resilience as the first influence on his choice of career.',
+    'He was also a child who read the newspaper from end to end. The stories lawyers told, and the independence the profession offered, did the rest.',
+  ]],
+  ['2003–06', 'Bangalore University', ['Undergraduate studies in Bengaluru.']],
+  ['2006–09', 'Campus Law Centre, University of Delhi', ['LL.B. He was a member of the Moot Court Society and, in 2008–09, Convener of the Corporate Law Society.']],
+  ['2011', 'Enrolment and the junior years', [
+    'He enrols as an advocate (No. D/295/2011) and starts in Delhi as a chamber junior, assisting other lawyers one case at a time.',
+    'Of those years he recalls uncertain income, fees that came late and the work of keeping a client once found. His answer was to treat a slow week as time to read, prepare and meet people. He credits his seniors, who pass work and clients to the juniors they trust.',
+  ]],
+  ['2018', 'Advocate-on-Record', ['He qualifies as an Advocate-on-Record of the Supreme Court of India and begins independent practice. Asked why he set up on his own, he has said “it was a matter of timing.”']],
+  ['At the Bar', 'Elected by his peers', ['He is elected a member of the Supreme Court Advocates-on-Record Association, and finishes runner-up in the first Hackathon organised by the Supreme Court.']],
+  ['In court', 'A question of equality in sports broadcasting', [
+    'One matter he has described concerned the Sports Broadcasting Signals (Mandatory Sharing with Prasar Bharati) Act, 2007, under which sporting events are notified as events of national importance. The challenge was under Article 14 of the Constitution: with no objective criteria for choosing events, the notifications were said to be arbitrary.',
+    'He prepared it with research on Article 14, a study of Australia’s anti-siphoning list and the United Kingdom’s listed events, a close reading of the notifications themselves, and mock arguments with colleagues before the matter came up for admission.',
+  ]],
+  ['2023', 'Lawyers on Borders', [
+    'In November 2023 the KhushHal Bharat Public Charitable Trust and VanGuard Legal, the firm he leads, begin Lawyers on Borders: a helpline, free legal consultancy and litigation support for serving and retired soldiers and their families, in civil, criminal, service and consumer matters.',
+    'By late 2024 it had helped more than 50 soldiers and families. He calls it “a way to repay our debt to the country.”',
+  ]],
+  ['Today', 'Two desks, kept apart', ['He runs his chambers in the Supreme Court and leads VanGuard Legal, which are separate entities in separate offices, with a team handling the firm’s daily work. In his free hours he tests artificial intelligence tools on legal questions, out of curiosity about where the profession is going.']],
+];
+
+// His advice to young lawyers and his view of routine, paraphrased from the same interview.
+export const counsel = [
+  ['Master the fundamentals', 'Learn to draft and to research before anything else, and intern in more than one area of law.'],
+  ['Begin in the Trial Courts', 'Start where evidence is led and work up to the higher courts.'],
+  ['Find a mentor', 'Work under experienced lawyers, and stay close to seniors and peers.'],
+  ['Learn to communicate', 'It decides how you argue in court and how you work with a client or a team.'],
+  ['Finish what you start', 'Be patient, persistent and disciplined. Do not put things off, and stay calm under pressure.'],
+  ['Stay a student', 'Keep up with the law, use technology, and hold on to humility along with confidence.'],
+];
+export const routine = [
+  'Everyone is given the same 24 hours. He distrusts late nights and irregular days, and recommends the oldest routine there is: early to bed and early to rise.',
+  'Good health comes first and the career is built on it. A lawyer also has to learn to leave “lawyer mode” at the door, most of all when family and close friends are lawyers too.',
 ];
 
 export const beyond = [
