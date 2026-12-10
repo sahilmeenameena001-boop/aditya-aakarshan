@@ -60,9 +60,13 @@ h2 em, h1 em { color: var(--slate); }
 /* ---------- header ---------- */
 .header { position: fixed; inset: 0 0 auto 0; z-index: 120; display: flex; align-items: center; justify-content: space-between; padding: 22px var(--gutter); color: #fff; mix-blend-mode: difference; transition: transform 0.6s var(--ease); }
 .header.is-hidden { transform: translateY(-110%); }
-.brand { display: inline-flex; align-items: center; gap: 14px; }
+.brand { position: relative; display: block; }
+/* One shape that is the mark or the name. As the mark it slides left so it sits where the name begins. */
+.brand-stage { width: auto; height: 66px; margin-left: -6.6px; overflow: visible; transform: translateX(-36.33%); }
+/* The header blends with the page (difference), so the label stays white: amber would turn blue on paper. */
+.brand-ch { position: absolute; top: 11px; left: 0; width: auto; height: 6.5px; opacity: 0; }
 .sprite { position: absolute; }
-.mk, .wm svg, .stage, .loader-ch, .footer-ch { display: block; fill: currentColor; }
+.mk, .wm svg, .stage, .loader-ch, .footer-ch, .brand-ch { display: block; fill: currentColor; }
 .brand-mark { flex: none; width: auto; height: 50px; }
 .wm { display: grid; gap: 6px; justify-items: start; }
 .wm-ch { width: auto; height: 6.5px; color: var(--lamp); }
@@ -402,9 +406,8 @@ figcaption span { font: italic 400 0.82rem/1.1 var(--serif); letter-spacing: 0.0
 @media (max-width: 899px) {
   .nav { display: none; }
   .burger { display: block; }
-  .brand-mark { height: 42px; }
-  .wm-ch { height: 5.5px; }
-  .wm-name { height: 9.5px; }
+  .brand-stage { height: 56px; margin-left: -5.6px; }
+  .brand-ch { top: 9px; height: 5.5px; }
   .hero { padding-top: 104px; }
   .hero-grid { grid-template-columns: 1fr; align-items: start; gap: 34px; }
   .hero-photo { justify-self: stretch; max-width: none; }

@@ -79,6 +79,38 @@ function morphs() {
   });
 }
 
+/* ---------- the logo in the header: the mark becomes the name at the top of a page, and the mark again once you scroll ---------- */
+function brand(ready) {
+  $$('[data-brand]').forEach((link) => {
+    const shape = $('[data-morph-brand]', link);
+    const svg = shape.ownerSVGElement;
+    const label = $('.brand-ch', link);
+    if (reduced) {
+      shape.setAttribute('d', MORPH[1]);
+      gsap.set(svg, { xPercent: 0, x: 0 });
+      gsap.set(label, { opacity: 1 });
+      return;
+    }
+    const morph = gsap.to(shape, { morphSVG: toName, duration: 1, ease: 'none', paused: true }); // progress 0 = mark, 1 = name
+    gsap.set(svg, { x: 0, xPercent: -36.33 }); // x: 0 clears the same shift set in CSS for the first paint
+    let scrolled = scrollY > 140;
+    let hover = false;
+    let shown = null;
+    const show = (name, delay = 0) => {
+      if (name === shown) return;
+      shown = name;
+      gsap.to(morph, { progress: name ? 1 : 0, duration: 1.2, ease: 'expo.inOut', delay, overwrite: true });
+      gsap.to(svg, { xPercent: name ? 0 : -36.33, duration: 1.2, ease: 'expo.inOut', delay, overwrite: true });
+      gsap.to(label, { opacity: name ? 1 : 0, duration: name ? 0.6 : 0.3, delay: name ? delay + 0.7 : delay, overwrite: true });
+    };
+    const sync = (delay) => show(hover ? scrolled : !scrolled, delay);
+    ready.then(() => sync(0.5));
+    ScrollTrigger.create({ start: 140, end: 'max', onToggle: (st) => ((scrolled = st.isActive), shown !== null && sync()) });
+    link.addEventListener('mouseenter', () => ((hover = true), sync()));
+    link.addEventListener('mouseleave', () => ((hover = false), sync()));
+  });
+}
+
 /* ---------- the journey: each drawing is inked in, lit and numbered as its chapter arrives ---------- */
 function journey() {
   if (reduced) return;
@@ -305,6 +337,7 @@ async function boot() {
     journey();
     morphs();
   }
+  brand(ready);
   folio();
   ScrollTrigger.refresh();
   $$('img[loading="lazy"]').forEach((im) => im.complete || im.addEventListener('load', () => ScrollTrigger.refresh(), { once: true }));

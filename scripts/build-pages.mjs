@@ -116,7 +116,7 @@ const head = ({ title, description, path }) => `<!doctype html>
 <script>(function(d){var c=d.documentElement.classList;c.add('js');try{if(!sessionStorage.getItem('aa-seen'))c.add('first');if(sessionStorage.getItem('aa-leave'))c.add('arriving')}catch(e){}setTimeout(function(){if(!window.__aa)c.remove('js','first','arriving')},6000)})(document)</script>
 </head>`;
 
-const brand = `<a class="brand" href="/" aria-label="${esc(site.firm)}, home">${mark('brand-mark')}${wordmark}</a>`;
+const brand = `<a class="brand" href="/" aria-label="${esc(site.firm)}, home" data-brand>${glyphs(CHAMBERS_VIEWBOX, CHAMBERS, 'brand-ch')}${stage('brand-stage', 'mark', 'data-morph-brand')}</a>`;
 
 const header = (path) => `
 ${sprite}
