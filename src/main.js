@@ -1,0 +1,273 @@
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
+import Lenis from 'lenis';
+import { site } from './content.mjs';
+
+gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.defaults({ ease: 'expo.out', duration: 1.1 });
+window.__aa = 1; // tells the inline fallback in <head> that the script is running
+
+const root = document.documentElement;
+const $ = (s, c = document) => c.querySelector(s);
+const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const session = (k, v) => {
+  try {
+    v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v);
+  } catch {}
+};
+
+/* ---------- smooth scroll ---------- */
+let lenis = null;
+if (!reduced) {
+  lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+}
+
+/* ---------- loader (first visit) and the sheet that turns between pages ---------- */
+function intro() {
+  const loader = $('.loader');
+  const sheet = $('.sheet');
+  const first = root.classList.contains('first');
+  const arriving = root.classList.contains('arriving');
+  session('aa-leave', null);
+  session('aa-seen', '1');
+  if (reduced || (!first && !arriving)) {
+    loader.remove();
+    root.classList.remove('first', 'arriving');
+    return Promise.resolve();
+  }
+  if (!first) {
+    loader.remove();
+    return new Promise((done) => {
+      gsap.fromTo(sheet, { yPercent: 0, y: 0 }, { yPercent: -101, duration: 0.9, ease: 'expo.inOut', delay: 0.05, onStart: () => setTimeout(done, 350), onComplete: () => (gsap.set(sheet, { yPercent: 101 }), root.classList.remove('arriving')) });
+    });
+  }
+  gsap.set(sheet, { yPercent: 101, y: 0 });
+  root.classList.remove('arriving');
+  return new Promise((done) => {
+    const count = { n: 1 };
+    gsap
+      .timeline()
+      .from($$('.loader-in > p'), { y: 18, opacity: 0, duration: 0.8, stagger: 0.12 })
+      .to('.loader-rule', { scaleX: 1, duration: 1.3, ease: 'power2.inOut' }, 0.15)
+      .to(count, { n: 100, duration: 1.3, ease: 'power2.inOut', onUpdate: () => ($('[data-count]').textContent = String(Math.round(count.n)).padStart(2, '0')) }, 0.15)
+      .to(loader, { yPercent: -100, duration: 1, ease: 'expo.inOut', onStart: () => setTimeout(done, 380), onComplete: () => (loader.remove(), root.classList.remove('first')) }, '+=0.15');
+  });
+}
+
+function transitions() {
+  const sheet = $('.sheet');
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0 || a.target === '_blank') return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || url.pathname === location.pathname) return;
+    e.preventDefault();
+    if (reduced) return (location.href = url.href);
+    session('aa-leave', '1');
+    gsap.fromTo(sheet, { yPercent: 101, y: 0 }, { yPercent: 0, duration: 0.7, ease: 'expo.inOut', onComplete: () => (location.href = url.href) });
+  });
+  // Coming back with the browser's back button restores the page as it was left: lift the sheet.
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) gsap.set(sheet, { yPercent: 101, y: 0 });
+  });
+}
+
+/* ---------- header, mobile menu, margin folio ---------- */
+function header() {
+  const h = $('[data-header]');
+  let last = 0;
+  const onScroll = (y) => {
+    if (root.classList.contains('menu-open')) return;
+    if (Math.abs(y - last) < 6) return;
+    h.classList.toggle('is-hidden', y > 300 && y > last);
+    last = y;
+  };
+  lenis ? lenis.on('scroll', ({ scroll }) => onScroll(scroll)) : addEventListener('scroll', () => onScroll(scrollY), { passive: true });
+
+  const burger = $('[data-burger]');
+  const menu = $('[data-menu]');
+  const links = $$('nav a', menu);
+  burger.addEventListener('click', () => {
+    const open = !root.classList.contains('menu-open');
+    root.classList.toggle('menu-open', open);
+    burger.setAttribute('aria-expanded', open);
+    menu.setAttribute('aria-hidden', !open);
+    open ? lenis?.stop() : lenis?.start();
+    if (open && !reduced) gsap.fromTo(links, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.07, delay: 0.25 });
+  });
+
+  $('[data-to-top]')?.addEventListener('click', () => (lenis ? lenis.scrollTo(0, { duration: 1.6 }) : scrollTo({ top: 0 })));
+}
+
+function folio() {
+  const label = $('[data-folio-label]');
+  const num = $('[data-folio-n]');
+  $$('[data-folio]').forEach((s, i) => {
+    const set = () => {
+      label.textContent = s.dataset.folio;
+      num.textContent = String(i).padStart(2, '0'); // matches the § numbers: the opening screen is 00
+    };
+    ScrollTrigger.create({ trigger: s, start: 'top 55%', end: 'bottom 55%', onToggle: (st) => st.isActive && set() });
+  });
+}
+
+/* ---------- reveals ---------- */
+function reveals(ready) {
+  $$('[data-split]').forEach((el) => {
+    const split = SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'split-line-in' });
+    gsap.set(el, { visibility: 'visible' });
+    gsap.set(split.lines, { yPercent: 108 });
+    const play = () => gsap.to(split.lines, { yPercent: 0, duration: 1.25, stagger: 0.09 });
+    if (el.hasAttribute('data-split-now')) ready.then(play);
+    else ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: play });
+  });
+
+  const now = $$('[data-rise-now]');
+  ready.then(() => gsap.to(now, { opacity: 1, y: 0, duration: 1, stagger: 0.08, delay: 0.25 }));
+  ScrollTrigger.batch($$('[data-rise]').filter((el) => !now.includes(el)), { start: 'top 90%', once: true, onEnter: (b) => gsap.to(b, { opacity: 1, y: 0, duration: 1, stagger: 0.08 }) });
+
+  // Photographs open upward like a page being lifted.
+  $$('[data-reveal]').forEach((el) => {
+    const im = $('img', el);
+    gsap
+      .timeline({ scrollTrigger: { trigger: el, start: 'top 86%', once: true } })
+      .fromTo(el, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut' })
+      .fromTo(im, { scale: 1.22 }, { scale: 1, duration: 1.8 }, 0);
+  });
+
+  // The opening statement is read word by word as it scrolls through the screen.
+  $$('[data-scrub]').forEach((el) => {
+    el.innerHTML = el.textContent.trim().split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(' ');
+    gsap.to($$('.w', el), { opacity: 1, ease: 'none', stagger: 0.1, scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 50%', scrub: 0.5 } });
+  });
+}
+
+/* ---------- hero ---------- */
+function hero(ready) {
+  const el = $('[data-hero]');
+  if (!el || reduced) return;
+  const photo = $('.hero-photo-in', el);
+  ready.then(() => {
+    gsap
+      .timeline()
+      .fromTo($$('.hero-title .ln > span', el), { yPercent: 112, y: 0 }, { yPercent: 0, duration: 1.4, stagger: 0.11 })
+      .fromTo(photo, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'expo.inOut' }, 0.1)
+      .fromTo($('img', photo), { scale: 1.3 }, { scale: 1, duration: 2 }, 0.1)
+      .fromTo($$('[data-hero-fade]', el), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1, stagger: 0.08 }, 0.55);
+  });
+
+  // The lamp: a warm pool of light that drifts after the pointer.
+  const glow = $('.hero-glow', el);
+  el.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const r = el.getBoundingClientRect();
+    gsap.to(glow, { '--gx': `${((e.clientX - r.left) / r.width) * 100}%`, '--gy': `${((e.clientY - r.top) / r.height) * 100}%`, duration: 1.4, ease: 'power3.out', overwrite: true });
+  });
+
+  gsap.to($('img', photo), { yPercent: 9, ease: 'none', scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to($('.hero-copy', el), { yPercent: -8, ease: 'none', scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true } });
+}
+
+/* ---------- method: the five steps travel sideways while the section is pinned ---------- */
+function steps() {
+  const section = $('[data-steps]');
+  if (!section || reduced) return;
+  const track = $('[data-steps-track]', section);
+  const bar = $('[data-steps-bar]', section);
+  gsap.matchMedia().add('(min-width: 900px)', () => {
+    const dist = () => Math.max(0, track.scrollWidth - innerWidth);
+    gsap.to(track, {
+      x: () => -dist(),
+      ease: 'none',
+      scrollTrigger: { trigger: section, start: 'top top', end: () => `+=${dist()}`, pin: true, scrub: 0.6, invalidateOnRefresh: true, onUpdate: (st) => gsap.set(bar, { scaleX: st.progress }) },
+    });
+  });
+  gsap.matchMedia().add('(max-width: 899px)', () => {
+    gsap.from($$('.step', section), { opacity: 0, y: 30, duration: 0.9, stagger: 0.1, scrollTrigger: { trigger: track, start: 'top 85%', once: true } });
+  });
+}
+
+/* ---------- disclaimer (Bar Council of India) ---------- */
+function disclaimer(ready) {
+  const box = $('[data-disclaimer]');
+  const key = 'aa-agree';
+  let agreed = false;
+  try {
+    agreed = localStorage.getItem(key) === '1';
+  } catch {}
+  const open = () => {
+    box.hidden = false;
+    lenis?.stop();
+    gsap.fromTo(box, { opacity: 0 }, { opacity: 1, duration: 0.4 });
+    gsap.fromTo($('.dc-card', box), { y: 40 }, { y: 0, duration: 0.8 });
+    $('[data-disclaimer-agree]', box).focus({ preventScroll: true });
+  };
+  $('[data-disclaimer-agree]', box).addEventListener('click', () => {
+    try {
+      localStorage.setItem(key, '1');
+    } catch {}
+    gsap.to(box, { opacity: 0, duration: 0.35, onComplete: () => ((box.hidden = true), lenis?.start()) });
+  });
+  $$('[data-disclaimer-open]').forEach((b) => b.addEventListener('click', open));
+  if (!agreed) ready.then(() => setTimeout(open, 900));
+}
+
+/* ---------- contact form ---------- */
+function form() {
+  const f = $('[data-form]');
+  if (!f) return;
+  const status = $('[data-form-status]', f);
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fields = $$('[required]', f);
+    fields.forEach((i) => i.classList.toggle('invalid', !i.value.trim()));
+    const bad = fields.find((i) => !i.value.trim());
+    if (bad) {
+      status.textContent = 'Please fill in your name, mobile number and a short note.';
+      return bad.focus();
+    }
+    const d = Object.fromEntries(new FormData(f));
+    const text = `Name: ${d.name}\nMobile: ${d.phone}\nEmail: ${d.email || '-'}\nMatter: ${d.area}\n\n${d.message}`;
+    if (site.formEndpoint) {
+      status.textContent = 'Sending…';
+      try {
+        const r = await fetch(site.formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(d) });
+        if (!r.ok) throw new Error(r.status);
+        f.reset();
+        status.textContent = 'Thank you. Your note has reached the chambers.';
+      } catch {
+        status.textContent = 'The note could not be sent. Please try again in a moment.';
+      }
+    } else if (site.email) {
+      location.href = `mailto:${site.email}?subject=${encodeURIComponent(`Enquiry: ${d.area}`)}&body=${encodeURIComponent(text)}`;
+      status.textContent = 'Your email app has opened with the note ready to send.';
+    } else {
+      status.textContent = 'Online enquiries are not open yet. The chambers’ phone and email will be listed on this page shortly.';
+    }
+  });
+}
+
+/* ---------- boot ---------- */
+async function boot() {
+  transitions();
+  header();
+  const fonts = Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 1800))]);
+  const ready = intro();
+  form();
+  disclaimer(ready);
+  await fonts;
+  if (!reduced) {
+    hero(ready);
+    steps(); // the pinned section is set up before the triggers below it
+    reveals(ready);
+  }
+  folio();
+  ScrollTrigger.refresh();
+  $$('img[loading="lazy"]').forEach((im) => im.complete || im.addEventListener('load', () => ScrollTrigger.refresh(), { once: true }));
+}
+boot();

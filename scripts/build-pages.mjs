@@ -1,0 +1,444 @@
+// Generates every HTML page from src/content.mjs and writes pages.json for Vite.
+// Runs automatically before `npm run dev` and `npm run build`.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { site, nav, statement, practice, steps, forums, principles, aor, faqs, disclaimer } from '../src/content.mjs';
+
+const ROOT = join(import.meta.dirname, '..');
+const YEAR = new Date().getFullYear();
+const FONTS = 'https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Lato:wght@300;400;700&display=swap';
+const DIMS = { lamp: [1080, 1350], desk: [1080, 1350], portrait: [1080, 1350], study: [1080, 1350], robes: [800, 752] };
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const pad = (n) => String(n).padStart(2, '0');
+const arrow = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const img = (name, alt, { sizes = '100vw', eager = false } = {}) =>
+  `<img src="/images/${name}-lg.webp" srcset="/images/${name}-sm.webp 640w, /images/${name}-lg.webp ${DIMS[name][0]}w" sizes="${sizes}" width="${DIMS[name][0]}" height="${DIMS[name][1]}" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+const btn = (label, href, cls = '') => `<a class="btn ${cls}" href="${href}"><span>${esc(label)}</span>${arrow}</a>`;
+const sec = (n, label) => `<p class="sec"><span>§ ${pad(n)}</span>${esc(label)}</p>`;
+
+/* ---------- shared chrome ---------- */
+const head = ({ title, description, path }) => `<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${site.url}${path}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:image" content="${site.url}/images/lamp-lg.webp">
+<meta name="theme-color" content="#0b0d11">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="${FONTS}">
+<link rel="stylesheet" href="/src/style.css">
+<script>(function(d){var c=d.documentElement.classList;c.add('js');try{if(!sessionStorage.getItem('aa-seen'))c.add('first');if(sessionStorage.getItem('aa-leave'))c.add('arriving')}catch(e){}setTimeout(function(){if(!window.__aa)c.remove('js','first','arriving')},6000)})(document)</script>
+</head>`;
+
+const brand = `<a class="brand" href="/" aria-label="${esc(site.firm)}, home"><span class="brand-mark" aria-hidden="true">A<i>A</i></span><span class="brand-text"><b>${esc(site.name)}</b><small>Law Chambers</small></span></a>`;
+
+const header = (path) => `
+<div class="loader" aria-hidden="true"><div class="loader-in"><p class="loader-item">Item No. <b data-count>01</b></p><p class="loader-name">${esc(site.firm)}</p><i class="loader-rule"></i><p class="loader-role">${esc(site.role)} · ${esc(site.court)}</p></div></div>
+<div class="sheet" aria-hidden="true"><span>§</span></div>
+<aside class="folio" aria-hidden="true"><span class="folio-name">A.A.</span><i></i><span class="folio-sec" data-folio-label>Chambers</span><i></i><span class="folio-n" data-folio-n>00</span></aside>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header" data-header>
+  ${brand}
+  <nav class="nav" aria-label="Main">
+    ${nav.map((n) => `<a href="${n.href}"${n.href === path || (n.href !== '/' && path.startsWith(n.href)) ? ' aria-current="page"' : ''}>${esc(n.label)}</a>`).join('')}
+  </nav>
+  <button class="burger" type="button" data-burger aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i></button>
+</header>
+<div class="menu" id="menu" data-menu aria-hidden="true">
+  <nav aria-label="Mobile">
+    ${nav.map((n, i) => `<a href="${n.href}"><small>${pad(i + 1)}</small><span>${esc(n.label)}</span></a>`).join('')}
+  </nav>
+  <p class="menu-foot">${esc(site.role)} · ${esc(site.court)}</p>
+</div>`;
+
+const contactLines = () =>
+  [
+    site.phone && `<a href="tel:${site.phone.replace(/[^+\d]/g, '')}">${esc(site.phone)}</a>`,
+    site.email && `<a href="mailto:${site.email}">${esc(site.email)}</a>`,
+    site.address && `<span>${esc(site.address)}</span>`,
+    site.linkedin && `<a href="${site.linkedin}" target="_blank" rel="noopener">LinkedIn</a>`,
+  ].filter(Boolean);
+
+const cta = (n) => `
+<section class="cta dark" data-folio="Contact">
+  <div class="wrap">
+    ${sec(n, 'Contact')}
+    <h2 class="cta-title" data-split>Bring the papers.<br><em>We will read them.</em></h2>
+    <p class="cta-lead" data-rise>Every matter starts with the file. Write to the chambers with a short note of what has happened and the next date, if a court has fixed one.</p>
+    <div data-rise>${btn('Contact the chambers', '/contact/', 'btn-light')}</div>
+  </div>
+</section>`;
+
+const footer = () => `
+<footer class="footer dark">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <p class="footer-name">${esc(site.firm)}</p>
+        <p class="footer-role">${esc(site.role)} · ${esc(site.court)}</p>
+      </div>
+      <nav class="footer-col" aria-label="Footer">
+        <p class="footer-h">Chambers</p>
+        ${nav.map((n) => `<a href="${n.href}">${esc(n.label)}</a>`).join('')}
+      </nav>
+      <nav class="footer-col" aria-label="Practice areas">
+        <p class="footer-h">Practice</p>
+        ${practice.map((p) => `<a href="/practice/${p.slug}/">${esc(p.title)}</a>`).join('')}
+      </nav>
+      <div class="footer-col">
+        <p class="footer-h">Courts</p>
+        ${forums.map(([f]) => `<span>${esc(f)}</span>`).join('')}
+        ${contactLines().length ? `<p class="footer-h footer-gap">Reach us</p>${contactLines().join('')}` : ''}
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© ${YEAR} ${esc(site.firm)}, ${esc(site.city)}</p>
+      <p class="footer-note">This website is for information only. It is not advertising or solicitation, as required by the Bar Council of India, and nothing on it is legal advice. <button type="button" class="text-btn" data-disclaimer-open>Read the disclaimer</button></p>
+      <button type="button" class="to-top" data-to-top aria-label="Back to top">${arrow}</button>
+    </div>
+  </div>
+</footer>
+<div class="disclaimer" data-disclaimer data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="dc-title" hidden>
+  <div class="dc-card">
+    <div class="dc-body" data-lenis-prevent>
+      <p class="sec"><span>§</span>Bar Council of India</p>
+      <h2 id="dc-title">Disclaimer</h2>
+      <p>${esc(disclaimer[0])}</p>
+      <ul>${disclaimer.slice(1).map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
+    </div>
+    <div class="dc-foot"><button type="button" class="btn" data-disclaimer-agree><span>I agree</span>${arrow}</button></div>
+  </div>
+</div>`;
+
+const page = (meta, body) => `${head(meta)}
+<body data-page="${meta.id}">
+${header(meta.path)}
+<main id="main">
+${body}
+</main>
+${footer()}
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
+`;
+
+const phero = ({ crumbs, title, lead, folio }) => `
+<section class="phero" data-folio="${esc(folio)}">
+  <div class="wrap">
+    <p class="crumbs">${crumbs.map((c) => (c.href ? `<a href="${c.href}">${esc(c.label)}</a>` : `<span>${esc(c.label)}</span>`)).join('<i>/</i>')}</p>
+    <h1 class="phero-title" data-split data-split-now>${title}</h1>
+    ${lead ? `<p class="phero-lead" data-rise data-rise-now>${esc(lead)}</p>` : ''}
+  </div>
+</section>`;
+
+const rows = () => `
+<ol class="rows">
+  ${practice
+    .map(
+      (p, i) => `<li class="row" data-rise>
+    <a href="/practice/${p.slug}/">
+      <span class="row-n">${pad(i + 1)}</span>
+      <span class="row-t">${esc(p.title)}</span>
+      <span class="row-d">${esc(p.short)}</span>
+      <span class="row-go">${arrow}</span>
+    </a>
+  </li>`
+    )
+    .join('\n  ')}
+</ol>`;
+
+const forumList = () => `
+<ul class="forums">
+  ${forums.map(([f, d], i) => `<li data-rise><span class="forum-n">${pad(i + 1)}</span><h3>${esc(f)}</h3><p>${esc(d)}</p></li>`).join('\n  ')}
+</ul>`;
+
+/* ---------- pages ---------- */
+const home = () =>
+  page(
+    { id: 'home', path: '/', title: `${site.firm} | ${site.role}, ${site.court}`, description: `${site.firm}, ${site.city}. ${site.role} of the ${site.court}. Criminal Litigation, Civil Litigation, Writ Petitions and Commercial Recovery.` },
+    `
+<section class="hero dark" data-folio="Chambers" data-hero>
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow" data-hero-fade>${esc(site.role)} <i></i> ${esc(site.court)}</p>
+      <h1 class="hero-title" aria-label="${esc(site.firm)}">
+        <span class="ln"><span>Aakarshan</span></span>
+        <span class="ln"><span>Aditya</span></span>
+        <span class="ln ln-sub"><span><em>Law Chambers</em></span></span>
+      </h1>
+      <p class="hero-lead" data-hero-fade>A litigation chambers in ${esc(site.city)}, on record before the ${esc(site.court)} and appearing in the High Court and the District Courts.</p>
+      <div class="hero-cta" data-hero-fade>${btn('The practice', '/practice/', 'btn-light')}<a class="link" href="/contact/">Contact the chambers</a></div>
+    </div>
+    <figure class="hero-photo" data-hero-photo>
+      <div class="hero-photo-in">${img('lamp', `${site.name}, Advocate-on-Record, reading a brief by lamplight`, { sizes: '(min-width: 900px) 40vw, 90vw', eager: true })}</div>
+      <figcaption><span>Fig. 1</span>Reading the brief</figcaption>
+    </figure>
+  </div>
+  <ul class="hero-foot">
+    ${forums.map(([f]) => `<li data-hero-fade>${esc(f)}</li>`).join('')}
+    <li class="hero-scroll" data-hero-fade>Scroll<i></i></li>
+  </ul>
+</section>
+
+<section class="statement" data-folio="On record">
+  <div class="wrap">
+    ${sec(1, 'On record')}
+    <p class="statement-text" data-scrub>${esc(statement)}</p>
+  </div>
+</section>
+
+<section class="index" data-folio="Practice">
+  <div class="wrap">
+    <header class="sec-head">
+      ${sec(2, 'Practice')}
+      <h2 data-split>Four areas of work,<br><em>one standard of preparation.</em></h2>
+    </header>
+    ${rows()}
+  </div>
+</section>
+
+<section class="adv" data-folio="The Advocate">
+  <div class="wrap adv-grid">
+    <figure class="adv-photo" data-reveal>${img('portrait', `Portrait of ${site.name}`, { sizes: '(min-width: 900px) 38vw, 90vw' })}</figure>
+    <div class="adv-copy">
+      ${sec(3, 'The Advocate')}
+      <h2 data-split>${esc(site.name)}</h2>
+      <p class="adv-role" data-rise>${esc(site.role)}, ${esc(site.court)}</p>
+      <p data-rise>${esc(site.name)} leads the chambers. As an Advocate-on-Record he files and conducts matters in the Supreme Court in his own name, and is answerable to the Court for each of them.</p>
+      <p data-rise>The same habits run through the work in the High Court and the District Courts: a complete record, a careful draft and a client who always knows where the matter stands.</p>
+      <div data-rise><a class="link link-dark" href="/about/">About the advocate ${arrow}</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="steps dark" data-folio="Method" data-steps>
+  <div class="steps-pin">
+    <div class="wrap steps-head">
+      ${sec(4, 'Method')}
+      <h2 data-split>How a matter moves<br><em>through the chambers.</em></h2>
+    </div>
+    <div class="steps-track" data-steps-track>
+      ${steps.map(([t, d], i) => `<article class="step"><span class="step-n">${pad(i + 1)}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></article>`).join('\n      ')}
+    </div>
+    <div class="steps-bar" aria-hidden="true"><i data-steps-bar></i></div>
+  </div>
+</section>
+
+<section class="courts" data-folio="Courts">
+  <div class="wrap courts-grid">
+    <div>
+      <header class="sec-head">
+        ${sec(5, 'Courts')}
+        <h2 data-split>Where the chambers<br><em>appear.</em></h2>
+      </header>
+      ${forumList()}
+    </div>
+    <figure class="courts-photo" data-reveal>${img('study', `${site.name} standing at his desk in the study`, { sizes: '(min-width: 900px) 34vw, 90vw' })}<figcaption><span>Fig. 2</span>The chambers</figcaption></figure>
+  </div>
+</section>
+${cta(6)}`
+  );
+
+const about = () =>
+  page(
+    { id: 'about', path: '/about/', title: `${site.name}, ${site.role} | ${site.firm}`, description: `${site.name} is an ${site.role} of the ${site.court} and leads ${site.firm} in ${site.city}.` },
+    `${phero({ folio: 'The Advocate', crumbs: [{ label: 'Chambers', href: '/' }, { label: 'The Advocate' }], title: `${esc(site.name)},<br><em>on the record.</em>`, lead: `${site.role} of the ${site.court}. He leads the chambers and conducts its matters himself.` })}
+
+<section class="bio">
+  <div class="wrap bio-grid">
+    <figure class="bio-photo" data-reveal>${img('portrait', `Portrait of ${site.name}`, { sizes: '(min-width: 900px) 40vw, 90vw', eager: true })}</figure>
+    <div class="bio-copy">
+      ${sec(1, 'Profile')}
+      <p class="bio-lead" data-rise>${esc(site.name)} is an ${esc(site.role)} of the ${esc(site.court)}. He files and conducts matters there in his own name and appears in the High Court and the District Courts.</p>
+      <p data-rise>His practice covers ${practice.map((p) => esc(p.title)).join(', ').replace(/, ([^,]*)$/, ' and $1')}.</p>
+      <p data-rise>Matters in the chambers are prepared the way the Supreme Court expects a record to be prepared: every order and document in sequence, every statement in a pleading tied to a paper, every date tracked.</p>
+    </div>
+  </div>
+</section>
+
+<section class="aor dark" data-folio="On record">
+  <div class="wrap">
+    <header class="sec-head">
+      ${sec(2, 'On record')}
+      <h2 data-split>What it means to be an<br><em>Advocate-on-Record.</em></h2>
+    </header>
+    <ol class="aor-list">
+      ${aor.map(([t, d], i) => `<li data-rise><span>${pad(i + 1)}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('\n      ')}
+    </ol>
+    <p class="aor-src" data-rise>Source: Order IV, Supreme Court Rules, 2013.</p>
+  </div>
+</section>
+
+<section class="principles" data-folio="Principles">
+  <div class="wrap">
+    <header class="sec-head">
+      ${sec(3, 'Principles')}
+      <h2 data-split>Four words the chambers<br><em>work by.</em></h2>
+    </header>
+    <ul class="principles-list">
+      ${principles.map(([t, d]) => `<li data-rise><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('\n      ')}
+    </ul>
+  </div>
+</section>
+
+<section class="plates" data-folio="Chambers">
+  <div class="wrap">
+    ${sec(4, 'In chambers')}
+    <div class="plates-grid">
+      <figure data-reveal>${img('desk', `${site.name} reading papers at his desk`, { sizes: '(min-width: 900px) 30vw, 90vw' })}<figcaption><span>Fig. 1</span>At the desk</figcaption></figure>
+      <figure data-reveal>${img('robes', `${site.name} in court dress at his chambers`, { sizes: '(min-width: 900px) 30vw, 90vw' })}<figcaption><span>Fig. 2</span>In court dress</figcaption></figure>
+      <figure data-reveal>${img('study', `${site.name} standing in the study`, { sizes: '(min-width: 900px) 30vw, 90vw' })}<figcaption><span>Fig. 3</span>The study</figcaption></figure>
+    </div>
+  </div>
+</section>
+${cta(5)}`
+  );
+
+const practiceIndex = () =>
+  page(
+    { id: 'practice', path: '/practice/', title: `Practice areas | ${site.firm}`, description: `Practice areas of ${site.firm}: ${practice.map((p) => p.title).join(', ')}.` },
+    `${phero({ folio: 'Practice', crumbs: [{ label: 'Chambers', href: '/' }, { label: 'Practice' }], title: 'The practice,<br><em>in four parts.</em>', lead: 'Litigation from the District Courts to the Supreme Court of India. Each area below sets out what the chambers do in it.' })}
+
+<section class="index index-page">
+  <div class="wrap">
+    ${sec(1, 'Index')}
+    ${rows()}
+  </div>
+</section>
+
+<section class="courts" data-folio="Courts">
+  <div class="wrap">
+    <header class="sec-head">
+      ${sec(2, 'Courts')}
+      <h2 data-split>Where the chambers<br><em>appear.</em></h2>
+    </header>
+    ${forumList()}
+  </div>
+</section>
+${cta(3)}`
+  );
+
+const practicePage = (p, i) => {
+  const next = practice[(i + 1) % practice.length];
+  const words = p.title.split(' ');
+  const last = words.pop();
+  return page(
+    { id: 'area', path: `/practice/${p.slug}/`, title: `${p.title} | ${site.firm}`, description: p.short },
+    `${phero({ folio: p.title, crumbs: [{ label: 'Chambers', href: '/' }, { label: 'Practice', href: '/practice/' }, { label: `${pad(i + 1)} of ${pad(practice.length)}` }], title: `${esc(words.join(' '))} <em>${esc(last)}</em>`, lead: p.short })}
+
+<section class="area">
+  <div class="wrap area-grid">
+    <div class="area-side">
+      ${sec(1, 'Scope')}
+      <p class="area-intro" data-rise>${esc(p.intro)}</p>
+    </div>
+    <ol class="area-points">
+      ${p.points.map(([t, d], k) => `<li data-rise><span>${pad(k + 1)}</span><div><h3>${esc(t)}</h3><p>${esc(d)}</p></div></li>`).join('\n      ')}
+    </ol>
+  </div>
+</section>
+
+<section class="method dark" data-folio="Method">
+  <div class="wrap">
+    <header class="sec-head">
+      ${sec(2, 'Method')}
+      <h2 data-split>How a matter moves<br><em>through the chambers.</em></h2>
+    </header>
+    <ol class="method-list">
+      ${steps.map(([t, d], k) => `<li data-rise><span>${pad(k + 1)}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('\n      ')}
+    </ol>
+  </div>
+</section>
+
+<a class="next" href="/practice/${next.slug}/" data-folio="Next">
+  <div class="wrap">
+    <p class="sec"><span>Next</span>${pad(((i + 1) % practice.length) + 1)} of ${pad(practice.length)}</p>
+    <p class="next-title">${esc(next.title)} ${arrow}</p>
+  </div>
+</a>
+${cta(3)}`
+  );
+};
+
+const contact = () => {
+  const lines = contactLines();
+  return page(
+    { id: 'contact', path: '/contact/', title: `Contact | ${site.firm}`, description: `Contact ${site.firm}, ${site.city}.` },
+    `${phero({ folio: 'Contact', crumbs: [{ label: 'Chambers', href: '/' }, { label: 'Contact' }], title: 'Write to<br><em>the chambers.</em>', lead: 'Tell us briefly what has happened, which court the matter is in and the next date, if one is fixed.' })}
+
+<section class="contact">
+  <div class="wrap contact-grid">
+    <div class="contact-side">
+      ${sec(1, 'Chambers')}
+      <p class="contact-firm" data-rise>${esc(site.firm)}<br><span>${esc(site.role)}, ${esc(site.court)}</span></p>
+      <div class="contact-lines" data-rise>${lines.length ? lines.join('') : `<span>${esc(site.city)}</span><span class="muted">Phone and email will be listed here shortly. Until then, please use the form.</span>`}</div>
+      <figure class="contact-photo" data-reveal>${img('desk', `${site.name} reading papers at his desk`, { sizes: '(min-width: 900px) 28vw, 90vw' })}</figure>
+    </div>
+    <form class="form" data-form novalidate>
+      ${sec(2, 'Your note')}
+      <label><span>Full name</span><input name="name" autocomplete="name" required></label>
+      <label><span>Mobile number</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" required></label>
+      <label><span>Email</span><input name="email" type="email" autocomplete="email"></label>
+      <label><span>Matter</span><select name="area">${practice.map((p) => `<option>${esc(p.title)}</option>`).join('')}<option>Other</option></select></label>
+      <label><span>What has happened</span><textarea name="message" rows="5" required></textarea></label>
+      <p class="form-note">Sending this note does not create an advocate–client relationship. Please do not include confidential documents.</p>
+      <button class="btn" type="submit"><span>Send the note</span>${arrow}</button>
+      <p class="form-status" data-form-status role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<section class="faq" data-folio="Questions">
+  <div class="wrap faq-grid">
+    <header class="sec-head">
+      ${sec(3, 'Questions')}
+      <h2 data-split>Before you<br><em>write.</em></h2>
+    </header>
+    <div class="faq-list">
+      ${faqs.map(([q, a]) => `<details data-rise><summary><span>${esc(q)}</span><i></i></summary><p>${esc(a)}</p></details>`).join('\n      ')}
+    </div>
+  </div>
+</section>`
+  );
+};
+
+const notFound = () =>
+  page(
+    { id: 'nf', path: '/404', title: `Page not found | ${site.firm}`, description: 'This page is not on the record.' },
+    `${phero({ folio: 'Not found', crumbs: [{ label: 'Chambers', href: '/' }, { label: '404' }], title: 'Not on<br><em>the record.</em>', lead: 'The page you asked for is not here. It may have moved.' })}
+<section class="nf"><div class="wrap">${btn('Back to the chambers', '/')}</div></section>`
+  );
+
+/* ---------- write ---------- */
+const out = [
+  ['index.html', home()],
+  ['about/index.html', about()],
+  ['practice/index.html', practiceIndex()],
+  ...practice.map((p, i) => [`practice/${p.slug}/index.html`, practicePage(p, i)]),
+  ['contact/index.html', contact()],
+  ['404.html', notFound()],
+];
+for (const [file, html] of out) {
+  const full = join(ROOT, file);
+  mkdirSync(dirname(full), { recursive: true });
+  writeFileSync(full, html);
+}
+writeFileSync(join(ROOT, 'pages.json'), JSON.stringify(out.map(([f]) => f), null, 2) + '\n');
+writeFileSync(
+  join(ROOT, 'public', 'sitemap.xml'),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${out
+    .filter(([f]) => f !== '404.html')
+    .map(([f]) => `  <url><loc>${site.url}/${f.replace(/index\.html$/, '')}</loc></url>`)
+    .join('\n')}\n</urlset>\n`
+);
+console.log(`Wrote ${out.length} pages`);
