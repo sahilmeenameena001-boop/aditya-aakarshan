@@ -254,9 +254,6 @@ figcaption span { font: italic 400 0.82rem/1.1 var(--serif); letter-spacing: 0.0
 
 .hero-title .ln-pre { margin: 0 0 0.35em; }
 .index-more { padding-top: 0; }
-.journey-list p + p { margin-top: 12px; }
-.journey-y { padding-right: 14px; }
-@media (max-width: 700px) { .journey-y { font-size: 1.02rem; line-height: 1.5; } }
 .counsel { padding: 0 0 clamp(80px, 13vh, 170px); }
 .counsel-grid { padding-top: clamp(60px, 9vh, 110px); border-top: 1px solid var(--line); }
 .counsel-h { margin: 6px 0 clamp(22px, 3vh, 36px); font-size: clamp(2rem, 4.2vw, 3.8rem); }
@@ -266,15 +263,29 @@ figcaption span { font: italic 400 0.82rem/1.1 var(--serif); letter-spacing: 0.0
 
 /* ---------- journey, pull quote, beyond the brief ---------- */
 .journey { padding: clamp(80px, 13vh, 170px) 0; background: var(--stone); }
-.journey-list { position: relative; max-width: 1040px; }
-.journey-list::before { content: ''; position: absolute; left: clamp(96px, 15vw, 210px); top: 8px; bottom: 8px; width: 1px; background: var(--line); }
-.journey-list::after { content: ''; position: absolute; left: clamp(96px, 15vw, 210px); top: 8px; bottom: 8px; width: 1px; background: var(--slate); transform: scaleY(var(--jp, 1)); transform-origin: top; }
-.journey-list li { position: relative; display: grid; grid-template-columns: clamp(96px, 15vw, 210px) minmax(0, 1fr); padding: clamp(18px, 2.6vw, 30px) 0; }
-.journey-list li::before { content: ''; position: absolute; left: clamp(96px, 15vw, 210px); top: clamp(30px, 3.6vw, 46px); z-index: 1; width: 9px; height: 9px; margin-left: -4px; background: var(--stone); border: 1px solid var(--slate); transform: rotate(45deg); }
-.journey-y { font: italic 400 clamp(1.25rem, 2.4vw, 2.1rem)/1.3 var(--serif); color: var(--lamp); }
-.journey-list div { padding-left: clamp(22px, 4vw, 60px); }
-.journey-list h3 { margin-bottom: 6px; font-size: clamp(1.35rem, 2.3vw, 2.1rem); }
-.journey-list p { max-width: 56ch; color: var(--muted); }
+.journey > .wrap:first-child .sec-head { margin-bottom: clamp(36px, 6vh, 70px); }
+.chapters { border-top: 1px solid var(--line); }
+.chap { position: relative; overflow: hidden; isolation: isolate; background: var(--stone); border-bottom: 1px solid var(--line); }
+.chap-in { position: relative; display: grid; grid-template-columns: clamp(150px, 19vw, 290px) minmax(0, 44ch); gap: clamp(22px, 4vw, 64px); align-content: center; min-height: clamp(400px, 64vh, 640px); padding-top: clamp(54px, 9vh, 110px); padding-bottom: clamp(54px, 9vh, 110px); }
+.chap-n { font: italic 400 clamp(1.3rem, 2.3vw, 2.1rem)/1.25 var(--serif); color: var(--lamp); }
+.chap-n span { display: block; margin-bottom: 14px; font: 700 0.64rem/1 var(--sans); letter-spacing: 0.26em; color: var(--slate); }
+.chap-copy h3 { margin-bottom: 16px; font-size: clamp(1.7rem, 3.3vw, 3rem); }
+.chap-copy p { color: #4d4a45; }
+.chap-copy p + p { margin-top: 12px; }
+.chap-art { position: absolute; top: 0; right: 0; bottom: 0; z-index: -1; width: 50%; -webkit-mask-image: linear-gradient(to right, transparent 12%, #000 70%); mask-image: linear-gradient(to right, transparent 12%, #000 70%); }
+.chap-photo img { position: absolute; top: -8%; left: 0; width: 100%; height: 116%; object-fit: cover; filter: grayscale(1) contrast(1.08); mix-blend-mode: multiply; opacity: 0.6; }
+.chap-photo img[src*="preamble"] { opacity: 0.42; }
+.chap-draw { color: var(--slate); }
+.chap-draw svg { position: absolute; top: 9%; right: 7%; width: auto; height: 82%; opacity: 0.34; }
+.chap-credit { max-width: 90ch; margin-top: 18px; font-size: 0.74rem; line-height: 1.6; color: var(--muted); }
+@media (max-width: 700px) {
+  .chap-in { grid-template-columns: 1fr; gap: 14px; min-height: 0; }
+  .chap-n span { display: inline-block; margin: 0 12px 0 0; }
+  .chap-art { width: 100%; -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 90%); mask-image: linear-gradient(to bottom, transparent 0%, #000 90%); }
+  .chap-photo img { opacity: 0.16; }
+  .chap-photo img[src*="preamble"] { opacity: 0.09; }
+  .chap-draw svg { top: auto; bottom: 4%; right: 4%; height: 46%; opacity: 0.16; }
+}
 .pull { max-width: 980px; margin-top: clamp(50px, 9vh, 110px); padding-top: clamp(26px, 4vw, 44px); border-top: 1px solid var(--line); }
 .pull blockquote { margin: 0; font: italic 400 clamp(1.6rem, 3.6vw, 3.2rem)/1.2 var(--serif); letter-spacing: -0.015em; color: var(--slate); }
 .pull figcaption { flex-wrap: wrap; gap: 6px 18px; margin-top: 22px; opacity: 1; }

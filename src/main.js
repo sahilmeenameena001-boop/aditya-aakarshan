@@ -140,8 +140,8 @@ function reveals(ready) {
       .fromTo(im, { scale: 1.22 }, { scale: 1, duration: 1.8 }, 0);
   });
 
-  // The line of the journey draws itself as the years scroll past.
-  $$('[data-journey]').forEach((el) => gsap.fromTo(el, { '--jp': 0 }, { '--jp': 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 75%', end: 'bottom 60%', scrub: 0.5 } }));
+  // The picture behind each chapter of the journey drifts a little slower than the page.
+  $$('[data-drift]').forEach((el) => gsap.fromTo(el, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: el.closest('.chap'), start: 'top bottom', end: 'bottom top', scrub: true } }));
 
   // The opening statement is read word by word as it scrolls through the screen.
   $$('[data-scrub]').forEach((el) => {

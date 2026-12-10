@@ -2,13 +2,13 @@
 // Runs automatically before `npm run dev` and `npm run build`.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { site, nav, statement, practice, steps, forums, principles, aor, faqs, disclaimer, interview, story, journey, beyond, glance, counsel, routine, RECORD_AREAS } from '../src/content.mjs';
+import { site, nav, statement, practice, steps, forums, principles, aor, faqs, disclaimer, interview, story, journey, beyond, glance, counsel, routine, journeyCredit, RECORD_AREAS } from '../src/content.mjs';
 import { posts, topics } from '../src/posts.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 const YEAR = new Date().getFullYear();
 const FONTS = 'https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Lato:wght@300;400;700&display=swap';
-const DIMS = { lamp: [1080, 1350], desk: [1080, 1350], portrait: [1080, 1350], study: [1080, 1350], robes: [800, 752] };
+const DIMS = { 'j-reports': [1400, 913], 'j-court': [1400, 721], 'j-preamble': [1400, 1016], 'j-shelf': [1400, 784], lamp: [1080, 1350], desk: [1080, 1350], portrait: [1080, 1350], study: [1080, 1350], robes: [800, 752] };
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const pad = (n) => String(n).padStart(2, '0');
@@ -60,6 +60,22 @@ function capitaliseProcedures(html) {
     );
   return html.slice(0, at) + body.join('');
 }
+
+/* ---------- line drawings behind the journey chapters ---------- */
+const lines = (y0, n, x0, x1, gap) => Array.from({ length: n }, (_, k) => `M${x0} ${y0 + k * gap}H${k === n - 1 ? x0 + (x1 - x0) * 0.6 : x1}`).join('');
+const ART = {
+  // a folded newspaper
+  paper: `<path d="M70 60h250v190a14 14 0 0 1-14 14H84a14 14 0 0 1-14-14zM320 96h30v154a14 14 0 0 1-28 0"/><path d="M96 88h198M96 104h198"/><path d="M96 126h92v70H96z"/><path d="${lines(128, 6, 204, 294, 13)}${lines(214, 3, 96, 294, 13)}"/>`,
+  // the scales of justice
+  scales: `<path d="M200 44v206M150 262h100M168 250h64"/><circle cx="200" cy="36" r="8"/><path d="M84 84q116-26 232 0"/><path d="M84 84l-44 92h88zM316 84l-44 92h88z"/><path d="M40 176a44 22 0 0 0 88 0M272 176a44 22 0 0 0 88 0"/>`,
+  // a mountain border, with a post on the ridge
+  ridge: `<path d="M10 236l70-96 38 46 62-112 60 98 44-52 106 116"/><path d="M10 262l96-58 64 34 76-50 70 44 74-30"/><path d="M180 74V36m0 0h30l-8 9 8 9h-30"/><path d="M118 186l-16 30M240 172l14 34M284 120l-12 26"/>`,
+};
+const chapArt = (a) =>
+  a.photo
+    ? `<div class="chap-art chap-photo" aria-hidden="true"><img src="/images/${a.photo}-lg.webp" srcset="/images/${a.photo}-sm.webp 760w, /images/${a.photo}-lg.webp 1400w" sizes="(min-width: 700px) 60vw, 100vw" width="${DIMS[a.photo][0]}" height="${DIMS[a.photo][1]}" alt="" loading="lazy" decoding="async" data-drift></div>`
+    : `<div class="chap-art chap-draw" aria-hidden="true"><svg viewBox="0 0 400 300" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-drift>${ART[a.draw]}</svg></div>`;
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
 
 /* ---------- shared chrome ---------- */
 const head = ({ title, description, path }) => `<!doctype html>
@@ -349,9 +365,22 @@ const about = () =>
       ${sec(2, 'Journey')}
       <h2 data-split>From a small town<br><em>to the Supreme Court.</em></h2>
     </header>
-    <ol class="journey-list" data-journey>
-      ${journey.map(([y, t, d]) => `<li><span class="journey-y" data-rise>${esc(y)}</span><div><h3 data-rise>${esc(t)}</h3>${d.map((x) => `<p data-rise>${esc(x)}</p>`).join('')}</div></li>`).join('\n      ')}
-    </ol>
+  </div>
+  <ol class="chapters">
+    ${journey
+      .map(
+        ([when, t, d, a], k) => `<li class="chap">
+      ${chapArt(a)}
+      <div class="wrap chap-in">
+        <p class="chap-n" data-rise><span>${ROMAN[k]}</span>${esc(when)}</p>
+        <div class="chap-copy"><h3 data-rise>${esc(t)}</h3>${d.map((x) => `<p data-rise>${esc(x)}</p>`).join('')}</div>
+      </div>
+    </li>`
+      )
+      .join('\n    ')}
+  </ol>
+  <div class="wrap">
+    <p class="chap-credit" data-rise>${esc(journeyCredit)}</p>
     <figure class="pull" data-rise>
       <blockquote>${V(`“${esc(interview.quote)}”`)}</blockquote>
       <figcaption><span>${esc(site.name)}</span><a href="${interview.url}" target="_blank" rel="noopener">${esc(interview.label)}</a></figcaption>
