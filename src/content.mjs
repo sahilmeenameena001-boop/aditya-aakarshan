@@ -28,66 +28,81 @@ export const nav = [
 export const statement =
   'In the Supreme Court of India, only an Advocate-on-Record may file a matter and act for a party. Aakarshan Aditya is one, and the chambers bring that discipline to every court they appear in.';
 
+// Practice areas, matters and statutes follow the verified blocks of CONTENT/inex-aakarshan-aditya-v1.json
+// (court records). Only the Acts are named; no provision is quoted.
 export const practice = [
+  {
+    slug: 'supreme-court-appeals',
+    title: 'Supreme Court Appeals & SLPs',
+    short: 'Special Leave Petitions, Civil Appeals and Transfer Petitions, filed and conducted on record.',
+    intro:
+      'Most of the chambers’ work is in the Supreme Court of India. As an Advocate-on-Record, Aakarshan Aditya files and conducts Special Leave Petitions, Civil Appeals and Transfer Petitions against the decisions of courts and tribunals below.',
+    points: [
+      ['Special Leave Petitions (Civil)', 'Petitions under Article 136 against judgments and orders of High Courts and tribunals in civil disputes.'],
+      ['Civil Appeals', 'Appeals heard by the Supreme Court after leave is granted, and statutory Appeals.'],
+      ['Transfer Petitions', 'Petitions to move a case from a court in one State to a court in another.'],
+      ['Review and Curative Petitions', 'Petitions asking the Court to reconsider its own judgment, within the narrow limits the law allows.'],
+      ['Filing on record', 'Drafting, filing, curing of defects and conduct of the matter, for which the Advocate-on-Record answers to the Court.'],
+    ],
+    laws: ['Constitution of India', 'Supreme Court Rules, 2013', 'Code of Civil Procedure, 1908', 'Limitation Act, 1963'],
+  },
   {
     slug: 'criminal-litigation',
     title: 'Criminal Litigation',
-    short: 'Bail, Trial defence, Quashing and Criminal Appeals, from the first FIR to the final court.',
+    short: 'Criminal Special Leave Petitions and Appeals in the Supreme Court, and Quashing before the High Court.',
     intro:
-      'A criminal case puts liberty and reputation at stake from the first day. The chambers act at every stage: before arrest, through Bail and Trial, and in Appeal, Revision and Quashing before the higher courts.',
+      'A criminal case puts liberty and reputation at stake from the first day. The chambers act in Special Leave Petitions (Criminal), Criminal Appeals and Transfer Petitions before the Supreme Court, and in Quashing and other criminal petitions before the High Court.',
     points: [
-      ['Bail and Anticipatory Bail', 'Regular, Interim and Anticipatory Bail before the District Courts, the High Court and the Supreme Court.'],
-      ['Quashing', 'Petitions to quash FIRs, complaints and proceedings that disclose no offence or abuse the process of court.'],
-      ['Trial defence', 'Charge, evidence, cross-examination and final arguments before Magistrates and Sessions Courts.'],
-      ['Appeals and Revisions', 'Criminal Appeals and Revisions against conviction, sentence and interim orders.'],
-      ['Complaint cases', 'Private complaints and their defence, including Cheque Dishonour under Section 138 of the Negotiable Instruments Act.'],
-      ['Special Leave Petitions', 'Criminal Special Leave Petitions and Appeals filed and conducted in the Supreme Court.'],
+      ['Special Leave Petitions (Criminal)', 'Petitions to the Supreme Court against orders and judgments in criminal cases.'],
+      ['Criminal Appeals', 'Appeals before the Supreme Court against conviction, acquittal and sentence.'],
+      ['Transfer Petitions', 'Transfer of criminal cases from one State to another.'],
+      ['Quashing', 'Petitions before the High Court to quash FIRs and proceedings that are an abuse of the process of court.'],
+      ['Criminal Miscellaneous Petitions', 'Other criminal petitions and applications before the High Court.'],
     ],
-  },
-  {
-    slug: 'civil-miscellaneous-litigation',
-    title: 'Civil & Miscellaneous Litigation',
-    short: 'Suits, Injunctions, Appeals and the applications that decide a case long before judgment.',
-    intro:
-      'Civil disputes are won on pleadings, documents and timing. The chambers draft and conduct Civil Suits and the miscellaneous applications around them, and carry the matter through Appeal and Execution.',
-    points: [
-      ['Civil Suits', 'Suits for declaration, possession, specific performance, damages and partition.'],
-      ['Injunctions', 'Temporary and permanent Injunctions, and urgent interim relief to hold the position while the suit is heard.'],
-      ['Miscellaneous applications', 'Applications for amendment, condonation, restoration, stay and setting aside of ex parte orders.'],
-      ['Appeals', 'First and Second Appeals, Revisions and petitions under Article 227.'],
-      ['Execution', 'Execution of Decrees and objections to execution.'],
-      ['Transfer Petitions', 'Transfer of cases between courts and States, including Transfer Petitions in the Supreme Court.'],
-    ],
+    laws: ['Bharatiya Nyaya Sanhita, 2023', 'Bharatiya Nagarik Suraksha Sanhita, 2023', 'Bharatiya Sakshya Adhiniyam, 2023'],
   },
   {
     slug: 'writ-high-court-matters',
     title: 'Writ & High Court Matters',
-    short: 'Writ Petitions against unlawful State action, and Appeals carried to the High Court and beyond.',
+    short: 'Civil and Criminal Writ Petitions before the High Court and the Supreme Court.',
     intro:
-      'When a public authority acts without power, without hearing or without reason, the remedy is a Writ. The chambers file and argue Writ Petitions in the High Court under Article 226 and in the Supreme Court under Article 32.',
+      'When a public authority acts without power, without hearing or without reason, the remedy is a Writ. The chambers file and argue Writ Petitions, both Civil and Criminal, before the High Court and the Supreme Court, on constitutional questions and the enforcement of fundamental rights.',
     points: [
-      ['Writ Petitions', 'Certiorari, Mandamus, Prohibition, Quo Warranto and Habeas Corpus under Articles 226 and 32.'],
-      ['Challenges to orders', 'Petitions against orders of governments, statutory bodies, tribunals and subordinate courts.'],
-      ['Letters Patent Appeals', 'Intra-court Appeals from judgments of a Single Judge.'],
-      ['Contempt', 'Contempt Petitions to enforce orders that have not been obeyed, and their defence.'],
-      ['Supervisory jurisdiction', 'Petitions under Article 227 against orders of courts and tribunals.'],
+      ['Writ Petitions (Civil)', 'Petitions against orders and inaction of governments, statutory bodies and tribunals.'],
+      ['Writ Petitions (Criminal)', 'Petitions in criminal matters, including those that concern personal liberty.'],
+      ['Fundamental rights', 'Petitions for the enforcement of fundamental rights under the Constitution of India.'],
+      ['Family matters in Writ jurisdiction', 'Writ Petitions that arise out of family disputes.'],
       ['From High Court to Supreme Court', 'Special Leave Petitions against High Court judgments, filed on record by the chambers.'],
     ],
+    laws: ['Constitution of India'],
+  },
+  {
+    slug: 'civil-miscellaneous-litigation',
+    title: 'Civil & Miscellaneous Litigation',
+    short: 'Contempt, Review and Curative Petitions, and civil petitions before the High Court and the Supreme Court.',
+    intro:
+      'A judgment is not always the end of a case. The chambers act in Contempt, Review and Curative Petitions before the Supreme Court and the High Court, and in miscellaneous civil petitions before the High Court.',
+    points: [
+      ['Contempt Petitions', 'Petitions to enforce orders that have not been obeyed, and their defence.'],
+      ['Review Petitions', 'Petitions asking a court to correct an error apparent on the face of its own judgment.'],
+      ['Curative Petitions', 'The last remedy in the Supreme Court after a Review Petition is dismissed.'],
+      ['Civil Miscellaneous Petitions', 'Civil petitions and applications before the High Court.'],
+    ],
+    laws: ['Code of Civil Procedure, 1908', 'Limitation Act, 1963', 'Indian Contract Act, 1872'],
   },
   {
     slug: 'commercial-recovery',
     title: 'Commercial Recovery',
-    short: 'Recovery Suits, Summary Suits and Cheque Dishonour cases, pursued through to Execution.',
+    short: 'Recovery Suits and contract enforcement before the District Courts, and company matters before the High Court.',
     intro:
-      'An unpaid invoice or a dishonoured cheque is a claim with a limitation clock running. The chambers send the Legal Notice, choose the right forum and pursue the recovery until the Decree is satisfied.',
+      'An unpaid debt is a claim with a limitation clock running. The chambers conduct Civil Suits for commercial recovery before the District Courts, and Company and insolvency petitions before the High Court.',
     points: [
-      ['Recovery Suits', 'Suits for recovery of money before Civil Courts and Commercial Courts.'],
-      ['Summary Suits', 'Summary Suits under Order XXXVII of the Code of Civil Procedure on written contracts, bills and cheques.'],
-      ['Cheque Dishonour', 'Complaints and defence under Section 138 of the Negotiable Instruments Act.'],
-      ['Commercial Courts', 'Commercial Suits and Appeals under the Commercial Courts Act, including pre-institution Mediation.'],
-      ['Legal Notices', 'Demand Notices and replies drafted so that they stand up as evidence later.'],
-      ['Execution', 'Attachment, sale and other steps in Execution of Decrees.'],
+      ['Recovery Suits', 'Civil Suits for recovery of money before the District Courts.'],
+      ['Contract enforcement', 'Suits to enforce contractual obligations, including specific performance.'],
+      ['Company petitions', 'Company and insolvency petitions before the High Court.'],
+      ['Corporate obligations', 'Disputes over obligations that arise under company law.'],
     ],
+    laws: ['Indian Contract Act, 1872', 'Specific Relief Act, 1963', 'Companies Act, 2013'],
   },
 ];
 
@@ -100,9 +115,9 @@ export const steps = [
 ];
 
 export const forums = [
-  ['Supreme Court of India', 'Special Leave Petitions, Appeals, Writ Petitions and Transfer Petitions, filed on record.'],
-  ['High Court', 'Writ Petitions, Appeals, Revisions, Bail and Quashing.'],
-  ['District Courts', 'Trials, Civil Suits, Recovery and Complaint cases.'],
+  ['Supreme Court of India', 'Special Leave Petitions, Civil and Criminal Appeals, Transfer Petitions, and Review, Curative and Contempt Petitions, filed on record.'],
+  ['High Court', 'Civil and Criminal Writ Petitions, Quashing, Company petitions and miscellaneous civil and criminal petitions.'],
+  ['District Courts', 'Recovery Suits and other civil and criminal matters at trial.'],
 ];
 
 export const principles = [
@@ -151,7 +166,7 @@ export const story = [
 export const journey = [
   ['2003–06', 'Bangalore University', 'Undergraduate studies.'],
   ['2006–09', 'Campus Law Centre, University of Delhi', 'LL.B. Member of the Moot Court Society and Convener of the Corporate Law Society in 2008–09.'],
-  ['2011', 'Practice begins in Delhi', 'Starts as a chamber junior, assisting senior lawyers case by case.'],
+  ['2011', 'Enrolment and first years', 'Enrols as an advocate (No. D/295/2011) and starts in Delhi as a chamber junior, assisting senior lawyers case by case.'],
   ['2018', 'Advocate-on-Record', 'Qualifies as an Advocate-on-Record of the Supreme Court of India and begins independent practice.'],
   ['2023', 'Lawyers on Borders', 'VanGuard Legal, the firm he leads alongside the chambers, launches free legal help for soldiers and their families.'],
 ];
@@ -160,4 +175,13 @@ export const beyond = [
   ['Supreme Court Advocates-on-Record Association', 'He has served as an elected member of the Association, which represents the Advocates-on-Record of the Supreme Court.'],
   ['Supreme Court Hackathon', 'Runner-up in the first Hackathon organised by the Supreme Court of India.'],
   ['Lawyers on Borders', 'Free legal consultancy and litigation support for soldiers and their families, launched in November 2023 by KhushHal Bharat Public Charitable Trust with VanGuard Legal. By late 2024 it had assisted more than 50 soldiers and families.'],
+];
+
+// Verified profile rows (CONTENT/inex-aakarshan-aditya-v1.json and LinkedIn).
+export const glance = [
+  ['Role', 'Advocate-on-Record, Supreme Court of India'],
+  ['Enrolled', '2011 · No. D/295/2011'],
+  ['On record since', '2018'],
+  ['Law school', 'Campus Law Centre, University of Delhi'],
+  ['Courts', 'Supreme Court of India, High Court, District Courts'],
 ];

@@ -2,7 +2,7 @@
 // Runs automatically before `npm run dev` and `npm run build`.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { site, nav, statement, practice, steps, forums, principles, aor, faqs, disclaimer, interview, story, journey, beyond } from '../src/content.mjs';
+import { site, nav, statement, practice, steps, forums, principles, aor, faqs, disclaimer, interview, story, journey, beyond, glance } from '../src/content.mjs';
 import { posts, topics } from '../src/posts.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -12,6 +12,9 @@ const DIMS = { lamp: [1080, 1350], desk: [1080, 1350], portrait: [1080, 1350], s
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const pad = (n) => String(n).padStart(2, '0');
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+const count = WORDS[practice.length];
+const Count = count[0].toUpperCase() + count.slice(1);
 const arrow = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const img = (name, alt, { sizes = '100vw', eager = false } = {}) =>
   `<img src="/images/${name}-lg.webp" srcset="/images/${name}-sm.webp 640w, /images/${name}-lg.webp ${DIMS[name][0]}w" sizes="${sizes}" width="${DIMS[name][0]}" height="${DIMS[name][1]}" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
@@ -219,7 +222,7 @@ const home = () =>
   <div class="wrap">
     <header class="sec-head">
       ${sec(2, 'Practice')}
-      <h2 data-split>Four areas of work,<br><em>one standard of preparation.</em></h2>
+      <h2 data-split>${Count} areas of work,<br><em>one standard of preparation.</em></h2>
     </header>
     ${rows()}
   </div>
@@ -292,6 +295,7 @@ const about = () =>
       ${sec(1, 'Profile')}
       <p class="bio-lead" data-rise>${esc(site.name)} is an ${esc(site.role)} of the ${esc(site.court)}. He files and conducts matters there in his own name and appears in the High Court and the District Courts.</p>
       ${story.map((t) => `<p data-rise>${esc(t)}</p>`).join('\n      ')}
+      <dl class="glance" data-rise>${glance.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
       <p data-rise>His practice covers ${practice.map((p) => esc(p.title)).join(', ').replace(/, ([^,]*)$/, ' and $1')}.</p>
     </div>
   </div>
@@ -418,7 +422,7 @@ ${cta(1)}`
 const practiceIndex = () =>
   page(
     { id: 'practice', path: '/practice/', title: `Practice areas | ${site.firm}`, description: `Practice areas of ${site.firm}: ${practice.map((p) => p.title).join(', ')}.` },
-    `${phero({ folio: 'Practice', crumbs: [{ label: 'Chambers', href: '/' }, { label: 'Practice' }], title: 'The practice,<br><em>in four parts.</em>', lead: 'Litigation from the District Courts to the Supreme Court of India. Each area below sets out what the chambers do in it.' })}
+    `${phero({ folio: 'Practice', crumbs: [{ label: 'Chambers', href: '/' }, { label: 'Practice' }], title: `The practice,<br><em>in ${count} parts.</em>`, lead: 'Litigation from the District Courts to the Supreme Court of India. Each area below sets out what the chambers do in it.' })}
 
 <section class="index index-page">
   <div class="wrap">
@@ -452,6 +456,7 @@ const practicePage = (p, i) => {
     <div class="area-side">
       ${sec(1, 'Scope')}
       <p class="area-intro" data-rise>${esc(p.intro)}</p>
+      <div class="area-laws" data-rise><p>Law most often in play</p><ul>${p.laws.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></div>
     </div>
     <ol class="area-points">
       ${p.points.map(([t, d], k) => `<li data-rise><span>${pad(k + 1)}</span><div><h3>${esc(t)}</h3><p>${esc(d)}</p></div></li>`).join('\n      ')}
