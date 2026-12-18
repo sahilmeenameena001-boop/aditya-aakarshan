@@ -160,7 +160,7 @@ Every day, judges across India — from trial courts to the Supreme Court — he
 
 India has over 5 crore pending cases and a judiciary that is clearly overburdened and understaffed. Yet, while this is a system creaking under pressure, there is one group that continues to grow in number, earnings, and influence: lawyers.
 
-We’re now over 2 million strong. The Bar gets paid per case, per hearing, per draft. The more the pendency, the more the work. In contrast, every other stakeholder — judges, registry staff, clerks, litigants — is either salaried or suffers delays. If you think about it, lawyers are the only class in this ecosystem that is not structurally penalized for inefficiency. Some, in fact, thrive in it.
+We’re now over 2 million strong. The Bar gets paid per case, per hearing, per draft. The more the pendency, the more the work. In contrast, every other stakeholder — judges, registry staff, clerks, litigants — is either salaried or suffers delays. If you think about it, lawyers are the only class in this ecosystem that is not structurally penalised for inefficiency. Some, in fact, thrive in it.
 
 And that’s precisely why we, the lawyers, bear the greatest responsibility.
 
@@ -220,13 +220,13 @@ To every soldier, this is the message: You stand watch at the border; we will st
     topic: 'Law & technology',
     year: 2025,
     body: p(`
-Harvey AI has officially announced the opening of its first India office in Bengaluru, signaling a strategic move into one of the world’s most dynamic legal markets. With its generative AI platform already adopted by elite law firms globally, Harvey’s entry into India reflects both confidence in the maturity of Indian legal practice and a commitment to tapping into the country’s deep engineering talent pool.
+Harvey AI has officially announced the opening of its first India office in Bengaluru, signalling a strategic move into one of the world’s most dynamic legal markets. With its generative AI platform already adopted by elite law firms globally, Harvey’s entry into India reflects both confidence in the maturity of Indian legal practice and a commitment to tapping into the country’s deep engineering talent pool.
 
 As global legal-tech begins converging with Indian innovation, this development is not just about expansion—it’s about transformation. Harvey’s presence validates the space and puts constructive pressure on Indian legal AI startups to rise to global standards. But this is far from a one-sided story. India already hosts a vibrant and competitive landscape of legal AI ventures such as Jhana.ai, LawSimpl, LawPal, and Sarvam AI, which are rooted in local jurisprudence, cost-efficient models, and increasingly, multilingual support. These homegrown players are agile, priced to scale, and often more attuned to the practical needs of small and mid-sized law firms across India.
 
-What Harvey brings in sophistication, these Indian players counter with contextual relevance and frugal innovation. The next few years will test how these models compete or collaborate—whether global powerhouses like Harvey will localize deeply enough or whether Indian firms will scale and refine fast enough to compete on features. Either way, the winners will be the lawyers and clients who finally get access to the kind of intelligent support tools that modern practice demands.
+What Harvey brings in sophistication, these Indian players counter with contextual relevance and frugal innovation. The next few years will test how these models compete or collaborate—whether global powerhouses like Harvey will localise deeply enough or whether Indian firms will scale and refine fast enough to compete on features. Either way, the winners will be the lawyers and clients who finally get access to the kind of intelligent support tools that modern practice demands.
 
-Harvey’s India chapter is not just a business expansion—it’s a tectonic shift in how the future of law will be built, coded, and practiced.
+Harvey’s India chapter is not just a business expansion—it’s a tectonic shift in how the future of law will be built, coded, and practised.
 `),
   },
   {
@@ -238,7 +238,7 @@ Harvey’s India chapter is not just a business expansion—it’s a tectonic sh
     body: p(`
 The legal profession today is more dynamic and diverse than ever—but also more competitive. Each year, thousands of young graduates enter the field with hopes and dreams, often without the clarity or direction that can make those aspirations truly take shape.
 
-This explosion in numbers, driven in part by the commercialization of legal education, has made the journey more challenging. Yet, amid this crowded space lies an opportunity—to stand out not by volume, but by vision.
+This explosion in numbers, driven in part by the commercialisation of legal education, has made the journey more challenging. Yet, amid this crowded space lies an opportunity—to stand out not by volume, but by vision.
 
 Instead of following the herd by sending out mass messages in search of internships or placements, imagine what could happen if you paused to reflect on what you truly wish to learn, build, and become. It genuinely breaks the heart to receive so many messages and DMs from young law students and graduates—many of whom are sincere and eager—yet be unable to offer opportunities or engage with them meaningfully, often due to practical constraints and limitations.
 
@@ -258,7 +258,7 @@ Stay curious. Stay committed. And above all, stay true to your reason for choosi
     body: p(`
 On LinkedIn, a curious pattern has emerged. Many very young professionals, often still early in their careers, speak frequently about “how to succeed,” offering advice on productivity, growth, or personal branding—sometimes barely a few months into their own journeys. They speak with confidence, hold talks, and share tips, even though they may still be figuring things out themselves.
 
-Those with real experience often see through this. They recognize the performance and remain unimpressed. But for thousands of younger, impressionable professionals—especially in a country like ours with a huge youth population—these voices can appear authoritative. The polish, regularity, and confidence in their posts are often mistaken for credibility. In the absence of accessible mentorship or exposure to real experts, many gravitate towards whoever speaks the loudest.
+Those with real experience often see through this. They recognise the performance and remain unimpressed. But for thousands of younger, impressionable professionals—especially in a country like ours with a huge youth population—these voices can appear authoritative. The polish, regularity, and confidence in their posts are often mistaken for credibility. In the absence of accessible mentorship or exposure to real experts, many gravitate towards whoever speaks the loudest.
 
 This isn’t about blaming the young. There’s a psychological loop at work—when you’re unsure, projecting confidence feels empowering. Platforms reward this projection. Likes and shares validate it. And before long, the performance begins to resemble expertise. The system pushes visibility over depth, encouraging people to speak even before they’ve fully understood what they’re talking about.
 
