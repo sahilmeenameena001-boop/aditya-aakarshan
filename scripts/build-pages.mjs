@@ -36,9 +36,10 @@ const PROCEDURES = [
 const SMALL = new Set(['and', 'of', 'in', 'the', 'to', 'for', 'on', 'under']);
 const proper = (m) => m.replace(/[A-Za-z]+/g, (w, i) => (i > 0 && SMALL.has(w.toLowerCase()) ? w.toLowerCase() : w[0].toUpperCase() + w.slice(1)));
 const PROC_RE = new RegExp(String.raw`(?<![\w-])(` + PROCEDURES.map((x) => x.replace(/ /g, String.raw`\s+`)).join('|') + String.raw`)(?![\w-])`, 'gi');
-// Visible text in <body> only: never tags, attributes, scripts or SVG, and never the advocate's own
-// writing, which is wrapped in V(...) and kept word for word.
-const V = (html) => `<!--v-->${html}<!--/v-->`;
+// Visible text in <body> only: never tags, attributes or scripts. The rule now covers the advocate's own
+// writing too (client's instruction: every legal procedure is a proper noun). V(...) still marks his words;
+// to exempt them again, wrap with `<!--v-->${html}<!--/v-->`.
+const V = (html) => html;
 function capitaliseProcedures(html) {
   const at = html.indexOf('<body');
   let skip = 0;
