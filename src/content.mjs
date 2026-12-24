@@ -15,6 +15,8 @@ export const site = {
   email: 'aakarshanofficial@gmail.com',
   address: '',
   linkedin: 'https://www.linkedin.com/in/aakarshanaditya/',
+  instagram: 'https://www.instagram.com/chambersofaakarshanaditya/',
+  instagramHandle: '@chambersofaakarshanaditya',
   formEndpoint: '',
 };
 
@@ -23,6 +25,7 @@ export const nav = [
   { label: 'The Advocate', href: '/about/' },
   { label: 'Practice', href: '/practice/' },
   { label: 'Writing', href: '/writing/' },
+  { label: 'Blogs', href: '/blogs/' },
   { label: 'Contact', href: '/contact/' },
 ];
 
