@@ -4,10 +4,13 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { site, nav, statement, practice, steps, forums, principles, aor, faqs, disclaimer, interview, story, journey, beyond, glance, counsel, routine, RECORD_AREAS } from '../src/content.mjs';
 import { posts, topics } from '../src/posts.mjs';
+import { loadInstagram } from '../src/instagram.mjs';
 
 import { MARK, MARK_VIEWBOX, NAME, NAME_VIEWBOX, CHAMBERS, CHAMBERS_VIEWBOX, STAGE_VIEWBOX, STAGE_MARK, STAGE_NAME } from '../src/marks.js';
 
 const ROOT = join(import.meta.dirname, '..');
+// Posts for the Blogs page: BLOG/instagram-embeds.txt, in the order they were pasted.
+const feed = loadInstagram(join(ROOT, 'BLOG', 'instagram-embeds.txt'));
 const YEAR = new Date().getFullYear();
 const FONTS = 'https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Lato:wght@300;400;700&display=swap';
 const DIMS = { lamp: [1080, 1350], desk: [1080, 1350], portrait: [1080, 1350], study: [1080, 1350], robes: [800, 752] };
@@ -96,15 +99,16 @@ const chapArt = (key, k) =>
   `<div class="chap-art" aria-hidden="true"><span class="chap-ghost" data-ghost>${ROMAN[k]}</span><i class="chap-glow" data-glow></i><svg viewBox="0 0 400 300" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" data-draw>${ART[key]}</svg></div>`;
 
 /* ---------- shared chrome ---------- */
-const head = ({ title, description, path }) => `<!doctype html>
+const head = ({ title, description, path, noindex }) => `<!doctype html>
 <html lang="en-IN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<link rel="canonical" href="${site.url}${path}">
+<link rel="canonical" href="${site.url}${path}">${noindex ? '\n<meta name="robots" content="noindex">' : ''}
 <meta property="og:type" content="website">
+<meta property="og:url" content="${site.url}${path}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:image" content="${site.url}/images/lamp-lg.webp">
@@ -145,6 +149,7 @@ const contactLines = () =>
     site.email && `<a href="mailto:${site.email}">${esc(site.email)}</a>`,
     site.address && `<span>${esc(site.address)}</span>`,
     site.linkedin && `<a href="${site.linkedin}" target="_blank" rel="noopener">LinkedIn</a>`,
+    site.instagram && `<a href="${site.instagram}" target="_blank" rel="noopener">Instagram profile</a>`,
   ].filter(Boolean);
 
 const cta = (n) => `
@@ -211,8 +216,8 @@ ${footer()}
 </html>
 `);
 
-const phero = ({ crumbs, title, lead, folio, small }) => `
-<section class="phero" data-folio="${esc(folio)}">
+const phero = ({ crumbs, title, lead, folio, small, cls = '' }) => `
+<section class="phero${cls ? ` ${cls}` : ''}" data-folio="${esc(folio)}">
   <div class="wrap">
     <p class="crumbs">${crumbs.map((c) => (c.href ? `<a href="${c.href}">${esc(c.label)}</a>` : `<span>${esc(c.label)}</span>`)).join('<i>/</i>')}</p>
     <h1 class="phero-title${small ? ' phero-title-sm' : ''}" data-split data-split-now>${title}</h1>
@@ -522,6 +527,63 @@ ${cta(1)}`
   );
 };
 
+const arrowUp = arrow.replace('<svg ', '<svg class="arrow-up" ');
+const blogsIndex = () => {
+  const reels = feed.filter((p) => p.kind === 'reel').length;
+  const mixed = reels > 0 && reels < feed.length; // labels and filters only when there is something to tell apart
+  const chip = (k, label, n, on = false) =>
+    `<button class="blog-chip${on ? ' is-on' : ''}" type="button" data-blog-filter="${k}" aria-pressed="${on}">${label}<sup>${n}</sup></button>`;
+  const card = (p) => `
+      <article class="blog-card" data-blog-card data-kind="${p.kind}" data-url="${p.url}" data-embed="${p.embed}" tabindex="0" role="button" aria-label="Post No. ${p.n}: bring to front">
+        <div class="blog-card-top"><span class="blog-n">No. ${p.n}</span>${mixed ? `<span class="blog-kind">${p.kind === 'reel' ? 'Reel' : 'Post'}</span>` : ''}</div>
+        <div class="blog-embed"><iframe src="${p.embed}" title="Post No. ${p.n}" loading="lazy" scrolling="no" tabindex="-1"></iframe></div>
+      </article>`;
+  return page(
+    { id: 'blogs', path: '/blogs/', title: `Blogs | ${site.firm}`, description: `Blogs and short legal notes by ${site.name}, ${site.role}, ${site.court}: the law, the courts and the profession, from ${site.firm}.` },
+    `${phero({ cls: 'phero-blogs', folio: 'Blogs', crumbs: [{ label: 'Chambers', href: '/' }, { label: 'Blogs' }], title: 'Notes from<br><em>the Bar.</em>', lead: `Short notes on the law, the courts and the profession by ${site.name}, as shared on his social handle.` })}
+
+<section class="blogs" data-folio="Feed" data-blogs>
+  <div class="wrap">
+    <header class="sec-head${mixed ? ' sec-head-split' : ''}">
+      <div>
+        ${sec(1, 'Feed')}
+        <h2 data-split>From our <em>feed.</em></h2>
+      </div>
+      ${mixed ? `<div class="blog-chips" role="group" aria-label="Filter posts" data-rise>${chip('all', 'All', feed.length, true)}${chip('post', 'Posts', feed.length - reels)}${chip('reel', 'Reels', reels)}</div>` : ''}
+    </header>
+    <div class="blog-grid" data-blog-grid>${feed.map(card).join('')}
+    </div>
+  </div>
+</section>
+
+<section class="index blogs-writing" data-folio="Writing">
+  <div class="wrap">
+    <header class="sec-head sec-head-split">
+      <div>
+        ${sec(2, 'Writing')}
+        <h2 data-split>Longer notes,<br><em>in his own words.</em></h2>
+      </div>
+      <div data-rise><a class="link link-dark" href="/writing/">All writing ${arrow}</a></div>
+    </header>
+    ${notes(posts.slice(0, 3))}
+  </div>
+</section>
+
+<div class="blog-pop" data-blog-pop data-lenis-prevent hidden>
+  <div class="blog-pop-shade" data-blog-close></div>
+  <div class="blog-pop-card" data-blog-pop-card role="dialog" aria-modal="true" aria-label="Post">
+    <div class="blog-card-top"><span class="blog-n" data-blog-pop-n></span>${mixed ? '<span class="blog-kind" data-blog-pop-kind></span>' : ''}</div>
+    <a class="blog-pop-link" data-blog-pop-link href="#" target="_blank" rel="noopener" aria-label="Open the full post in a new tab">
+      <div class="blog-embed"><iframe data-blog-pop-frame title="Post" scrolling="no" tabindex="-1"></iframe></div>
+      <span class="blog-pop-cta">Click again to view the full post ${arrowUp}</span>
+    </a>
+  </div>
+  <button class="blog-pop-close" type="button" data-blog-close aria-label="Close"><span></span><span></span></button>
+</div>
+${cta(3)}`
+  );
+};
+
 const practiceIndex = () =>
   page(
     { id: 'practice', path: '/practice/', title: `Practice areas | ${site.firm}`, description: `Practice areas of ${site.firm}: ${practice.map((p) => p.title).join(', ')}.` },
@@ -640,7 +702,7 @@ const contact = () => {
 
 const notFound = () =>
   page(
-    { id: 'nf', path: '/404', title: `Page not found | ${site.firm}`, description: 'This page is not on the record.' },
+    { id: 'nf', path: '/404', noindex: true, title: `Page not found | ${site.firm}`, description: 'This page is not on the record.' },
     `${phero({ folio: 'Not found', crumbs: [{ label: 'Chambers', href: '/' }, { label: '404' }], title: 'Not on<br><em>the record.</em>', lead: 'The page you asked for is not here. It may have moved.' })}
 <section class="nf"><div class="wrap">${btn('Back to the chambers', '/')}</div></section>`
   );
@@ -653,6 +715,7 @@ const out = [
   ...practice.map((p, i) => [`practice/${p.slug}/index.html`, practicePage(p, i)]),
   ['writing/index.html', writingIndex()],
   ...posts.map((n, i) => [`writing/${n.slug}/index.html`, postPage(n, i)]),
+  ['blogs/index.html', blogsIndex()],
   ['contact/index.html', contact()],
   ['404.html', notFound()],
 ];
@@ -669,4 +732,5 @@ writeFileSync(
     .map(([f]) => `  <url><loc>${site.url}/${f.replace(/index\.html$/, '')}</loc></url>`)
     .join('\n')}\n</urlset>\n`
 );
-console.log(`Wrote ${out.length} pages`);
+writeFileSync(join(ROOT, 'public', 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);
+console.log(`Wrote ${out.length} pages (${feed.length} posts on the Blogs page)`);

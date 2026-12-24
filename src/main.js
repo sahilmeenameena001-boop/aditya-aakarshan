@@ -321,6 +321,103 @@ function form() {
   });
 }
 
+/* ---------- blogs: a uniform grid of posts; a click brings one to the front, a second click opens it ---------- */
+// Each card is a fixed window onto the post's caption-free embed (326px wide), scaled to the card by --s.
+const EMBED_W = 326;
+function blogs() {
+  const grid = $('[data-blog-grid]');
+  if (!grid) return;
+  const cards = $$('[data-blog-card]', grid);
+  const pop = $('[data-blog-pop]');
+  const popCard = $('[data-blog-pop-card]', pop);
+  const frame = $('[data-blog-pop-frame]', pop);
+  const link = $('[data-blog-pop-link]', pop);
+  const kind = $('[data-blog-pop-kind]', pop);
+  const fit = (el) => el.style.setProperty('--s', el.clientWidth / EMBED_W);
+  const fitAll = () => $$('.blog-embed').forEach(fit);
+  fitAll();
+  new ResizeObserver(fitAll).observe(document.body);
+  const lock = (on) => {
+    root.style.overflow = on ? 'hidden' : '';
+    on ? lenis?.stop() : lenis?.start();
+  };
+  const offset = (a, b) => ({ x: a.left + a.width / 2 - (b.left + b.width / 2), y: a.top + a.height / 2 - (b.top + b.height / 2), scale: a.width / b.width });
+
+  let from = null;
+  const open = (card) => {
+    from = card;
+    $('[data-blog-pop-n]', pop).textContent = $('.blog-n', card).textContent;
+    if (kind) kind.textContent = $('.blog-kind', card)?.textContent ?? '';
+    link.href = card.dataset.url;
+    frame.src = card.dataset.embed;
+    pop.hidden = false;
+    lock(true);
+    fit($('.blog-embed', popCard));
+    card.classList.add('is-source');
+    if (reduced) return link.focus();
+    gsap
+      .timeline({ onComplete: () => link.focus({ preventScroll: true }) })
+      .fromTo('.blog-pop-shade', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 0)
+      .fromTo(popCard, offset(card.getBoundingClientRect(), popCard.getBoundingClientRect()), { x: 0, y: 0, scale: 1, duration: 0.75, ease: 'back.out(1.25)' }, 0)
+      .fromTo('.blog-pop-close', { autoAlpha: 0, rotate: -90 }, { autoAlpha: 1, rotate: 0, duration: 0.5 }, 0.3)
+      .fromTo('.blog-pop-cta', { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.5 }, 0.45);
+  };
+  const close = () => {
+    if (pop.hidden) return;
+    const card = from;
+    const done = () => {
+      pop.hidden = true;
+      frame.removeAttribute('src');
+      card.classList.remove('is-source');
+      gsap.set([popCard, '.blog-pop-shade', '.blog-pop-close', '.blog-pop-cta'], { clearProps: 'all' });
+      lock(false);
+      card.focus({ preventScroll: true });
+    };
+    if (reduced) return done();
+    gsap
+      .timeline({ onComplete: done })
+      .to('.blog-pop-close', { autoAlpha: 0, duration: 0.2 }, 0)
+      .to(popCard, { ...offset(card.getBoundingClientRect(), popCard.getBoundingClientRect()), duration: 0.5, ease: 'power3.inOut' }, 0)
+      .to('.blog-pop-shade', { autoAlpha: 0, duration: 0.4 }, 0.1);
+  };
+  cards.forEach((card) => {
+    card.addEventListener('click', () => open(card));
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        open(card);
+      }
+    });
+  });
+  $$('[data-blog-close]', pop).forEach((el) => el.addEventListener('click', close));
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && close());
+  link.addEventListener('click', () => setTimeout(close, 300));
+
+  // Filters (shown only when there are both posts and reels): cards leave, the rest slide in sideways.
+  const chips = $$('[data-blog-filter]');
+  const visible = () => cards.filter((c) => c.style.display !== 'none');
+  chips.forEach((chip) =>
+    chip.addEventListener('click', () => {
+      if (chip.classList.contains('is-on')) return;
+      chips.forEach((c) => (c.classList.toggle('is-on', c === chip), c.setAttribute('aria-pressed', c === chip)));
+      const k = chip.dataset.blogFilter;
+      const apply = () => {
+        cards.forEach((c) => (c.style.display = k === 'all' || c.dataset.kind === k ? '' : 'none'));
+        if (!reduced) gsap.fromTo(visible(), { x: 70, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.8, stagger: 0.05, clearProps: 'transform' });
+        ScrollTrigger.refresh();
+      };
+      if (reduced) return apply();
+      gsap.to(visible(), { x: -50, autoAlpha: 0, duration: 0.28, stagger: 0.02, ease: 'power2.in', onComplete: apply });
+    })
+  );
+
+  // Entrance: each row slides in from the right, card after card.
+  if (!reduced) {
+    gsap.set(cards, { x: 110, autoAlpha: 0 });
+    ScrollTrigger.batch(cards, { start: 'top 92%', once: true, onEnter: (els) => gsap.to(els, { x: 0, autoAlpha: 1, duration: 1, stagger: 0.08, clearProps: 'transform' }) });
+  }
+}
+
 /* ---------- boot ---------- */
 async function boot() {
   transitions();
@@ -328,6 +425,7 @@ async function boot() {
   const fonts = Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 1800))]);
   const ready = intro();
   form();
+  blogs();
   disclaimer(ready);
   await fonts;
   if (!reduced) {
